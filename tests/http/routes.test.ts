@@ -96,3 +96,22 @@ describe('escandallo por HTTP', () => {
     expect(list.json.data[0]).toMatchObject({ name: 'Plato', total: 0.6, food_cost_pct: 5 })
   })
 })
+
+describe('módulo de inventario apagado', () => {
+  it('la API de stock responde 403 y /me lo declara; al activarlo vuelve', async () => {
+    const { setModule } = await import('@/server/services/modules')
+    const orgId = (db.prepare('SELECT id FROM organizations').get() as any).id
+    expect((await call(stock.GET, { cookie })).status).toBe(200)
+    setModule(db, orgId, 'inventory', false)
+    const off = await call(stock.GET, { cookie })
+    expect(off.status).toBe(403)
+    expect(off.json.error.code).toBe('MODULE_DISABLED')
+    expect((await call(me.GET, { cookie })).json.modules).toEqual({ inventory: false })
+    const i = await call(ingredients.POST, { cookie, body: { name: 'Arroz', baseUnit: 'kg', cost: 1 } })
+    const ficha = await call(ingredient.GET, { cookie, params: { id: String(i.json.id) } })
+    expect(ficha.status).toBe(200)
+    expect(ficha.json.stock).toEqual([])
+    setModule(db, orgId, 'inventory', true)
+    expect((await call(stock.GET, { cookie })).status).toBe(200)
+  })
+})

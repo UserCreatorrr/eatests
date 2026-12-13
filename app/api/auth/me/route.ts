@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { nowIso } from '@/server/domain/dates'
 import { route } from '@/server/http/route'
+import { moduleMap } from '@/server/services/modules'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,7 +9,7 @@ const select = `SELECT u.id, u.email, u.name, u.avatar_url AS avatar, u.created_
                 FROM users u JOIN memberships m ON m.user_id = u.id JOIN organizations o ON o.id = m.org_id
                 WHERE u.id = ? AND o.id = ?`
 
-export const GET = route({}, ({ ctx }) => ({ user: ctx.db.prepare(select).get(ctx.userId, ctx.orgId) }))
+export const GET = route({}, ({ ctx }) => ({ user: ctx.db.prepare(select).get(ctx.userId, ctx.orgId), modules: moduleMap(ctx.db, ctx.orgId) }))
 
 const patchSchema = z.object({
   name: z.string().trim().max(120).optional(),
@@ -25,5 +26,5 @@ export const PATCH = route({ body: patchSchema }, ({ ctx, body }) => {
   if (body.orgName !== undefined && ctx.role === 'owner') {
     ctx.db.prepare('UPDATE organizations SET name = ? WHERE id = ?').run(body.orgName, ctx.orgId)
   }
-  return { user: ctx.db.prepare(select).get(ctx.userId, ctx.orgId) }
+  return { user: ctx.db.prepare(select).get(ctx.userId, ctx.orgId), modules: moduleMap(ctx.db, ctx.orgId) }
 })

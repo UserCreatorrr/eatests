@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { api, errorMessage } from '@/lib/api'
 import { tk, ff } from '@/lib/design'
 import { eur, fecha, num } from '@/lib/format'
+import { useModules } from '@/lib/useModules'
 import { Btn, Empty, Field, Input, Loading, Modal, Note, Page, Panel, Select, Stat, Table, Td, Tr } from '@/components/ui'
 
 type Level = { ingredient_id: number; name: string; base_unit: string; warehouse_id: number | null; warehouse_name: string | null; qty: number; value: number; last_movement: string }
@@ -24,15 +25,18 @@ export default function AlmacenesPage() {
   const [count, setCount] = useState<Record<number, string>>({})
   const [msg, setMsg] = useState('')
   const [saving, setSaving] = useState(false)
+  const modules = useModules()
+  const inv = modules.inventory
 
   const load = useCallback(async () => {
+    if (!modules.loaded) return
     setLoading(true)
     try {
-      const [s, w, i] = await Promise.all([api.get('/api/stock'), api.get('/api/warehouses'), api.get('/api/ingredients')])
+      const [s, w, i] = await Promise.all([inv ? api.get('/api/stock') : Promise.resolve({ data: [], totalValue: 0 }), api.get('/api/warehouses'), api.get('/api/ingredients')])
       setLevels(s.data); setTotalValue(s.totalValue); setWarehouses(w.data); setIngs(i.data)
     } catch (e) { setMsg(errorMessage(e)) }
     setLoading(false)
-  }, [])
+  }, [inv, modules.loaded])
   useEffect(() => { load() }, [load])
 
   async function submit() {
@@ -56,20 +60,20 @@ export default function AlmacenesPage() {
   const groups = Array.from(byWarehouse.entries()).sort((a, b) => a[0] === 'Sin asignar' ? 1 : b[0] === 'Sin asignar' ? -1 : a[0].localeCompare(b[0]))
 
   return (
-    <Page eyebrow="Food cost · Almacén" title="Almacenes y stock" subtitle="El stock es la suma de movimientos: entra con los albaranes validados y sale con mermas, producción y recuentos."
-      actions={<><Btn kind="ghost" onClick={() => { setForm({}); setMsg(''); setModal('almacen') }}>+ ALMACÉN</Btn><Btn kind="ghost" onClick={() => { setForm({ unit: 'kg' }); setMsg(''); setModal('ajuste') }}>AJUSTE</Btn><Btn onClick={() => { setForm({}); setCount({}); setMsg(''); setModal('recuento') }}>RECUENTO FÍSICO</Btn></>}>
+    <Page eyebrow="Food cost · Almacén" title={inv ? 'Almacenes y stock' : 'Almacenes'} subtitle={inv ? 'El stock es la suma de movimientos: entra con los albaranes validados y sale con mermas, producción y recuentos.' : 'Dónde se guarda cada ingrediente.'}
+      actions={<><Btn kind="ghost" onClick={() => { setForm({}); setMsg(''); setModal('almacen') }}>+ ALMACÉN</Btn>{inv && <><Btn kind="ghost" onClick={() => { setForm({ unit: 'kg' }); setMsg(''); setModal('ajuste') }}>AJUSTE</Btn><Btn onClick={() => { setForm({}); setCount({}); setMsg(''); setModal('recuento') }}>RECUENTO FÍSICO</Btn></>}</>}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginBottom: 16 }}>
-        <Stat label="Valor del stock" value={eur(totalValue)} sub="existencias × coste actual" />
-        <Stat label="Referencias con stock" value={levels.length} />
+        {inv && <Stat label="Valor del stock" value={eur(totalValue)} sub="existencias × coste actual" />}
+        {inv && <Stat label="Referencias con stock" value={levels.length} />}
         <Stat label="Almacenes" value={warehouses.length} />
         <Stat label="Sin almacén asignado" value={ings.filter(i => !i.warehouse_id).length} tone={ings.some(i => !i.warehouse_id) ? 'warn' : 'ok'} />
       </div>
-      <div style={{ display: 'flex', gap: 0, marginBottom: 14, border: `1.5px solid ${tk.iron}`, width: 'fit-content' }}>
+      {inv && <div style={{ display: 'flex', gap: 0, marginBottom: 14, border: `1.5px solid ${tk.iron}`, width: 'fit-content' }}>
         {(['stock', 'ubicaciones'] as const).map(t => <button key={t} onClick={() => setTab(t)} style={{ padding: '7px 16px', background: tab === t ? tk.iron : tk.paper, color: tab === t ? tk.cream : tk.iron, border: 'none', cursor: 'pointer', fontFamily: ff.mono, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t === 'stock' ? 'Existencias' : 'Ubicaciones'}</button>)}
-      </div>
+      </div>}
       {msg && !modal && <Note tone="crit">{msg}</Note>}
 
-      {loading ? <Loading /> : tab === 'stock' ? (
+      {loading ? <Loading /> : inv && tab === 'stock' ? (
         <Panel title="Existencias teóricas">
           {levels.length === 0 ? <Empty>Sin movimientos de stock todavía. Valida un albarán para que entren las primeras existencias.</Empty> : (
             <Table head={['Ingrediente', 'Almacén', 'Existencias', 'Valor', 'Último movimiento']} right={[2, 3]}>

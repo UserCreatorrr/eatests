@@ -6,6 +6,7 @@ import type { ZodSchema } from 'zod'
 import { getDb } from '@/server/db/connection'
 import { AppError, UnauthorizedError, ValidationError } from '@/server/domain/errors'
 import { COOKIE_NAME, authenticate } from '@/server/services/auth'
+import { requireModule, type Module } from '@/server/services/modules'
 import type { Ctx } from './context'
 
 export interface RouteArgs<B, Q> {
@@ -21,6 +22,8 @@ interface Options<B, Q> {
   query?: ZodSchema<Q>
   /** Permite llamar sin sesión (login, health). */
   public?: boolean
+  /** Módulo contratable del que depende la ruta: apagado responde 403. */
+  module?: Module
 }
 
 export function errorResponse(e: unknown): NextResponse {
@@ -58,6 +61,7 @@ export function route<B = unknown, Q = unknown>(
       const db = getDb()
       const ctx = await authenticate(db, req.cookies.get(COOKIE_NAME)?.value)
       if (!ctx && !opts.public) throw new UnauthorizedError()
+      if (ctx && opts.module) requireModule(ctx, opts.module)
 
       let body: B = undefined as B
       if (opts.body) {

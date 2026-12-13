@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useCallback } from 'react'
 import NotificationBell from './NotificationBell'
+import { useModules } from '@/lib/useModules'
 
 // ─── Geometría del menú lateral ──────────────────────────────────────────
 // Rail comprimido (solo iconos) que se despliega lateralmente en overlay al
@@ -135,6 +136,7 @@ function groupOfPath(pathname: string): string | null {
 
 export default function Sidebar() {
   const pathname = usePathname()
+  const modules = useModules()
   const [pinned, setPinned] = useState(false)          // fijado expandido (empuja contenido)
   const [hovered, setHovered] = useState(false)        // expansión temporal en overlay
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
@@ -279,7 +281,7 @@ export default function Sidebar() {
                           >
                             <span style={{ width: 46, display: 'flex', justifyContent: 'center', flexShrink: 0, opacity: isActive ? 1 : 0.75 }}>{item.icon}</span>
                             <span style={{ ...fadeStyle(open), fontFamily: mono, fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                              {item.label}
+                              {item.href === '/dashboard/almacenes' && !modules.inventory ? 'Almacenes' : item.label}
                             </span>
                           </Link>
                           {item.children && open && (

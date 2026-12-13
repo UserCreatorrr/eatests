@@ -2,6 +2,7 @@ import { route } from '@/server/http/route'
 import { getIngredient, ingredientSchema, recipesUsingIngredient, removeIngredient, updateIngredient, priceHistory } from '@/server/services/catalog'
 import { recipeCosts } from '@/server/services/recipes'
 import { movements, stockLevels } from '@/server/services/stock'
+import { moduleEnabled } from '@/server/services/modules'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +22,7 @@ export const GET = route({}, ({ ctx, params }) => {
                                     FROM delivery_note_lines l JOIN delivery_notes d ON d.id = l.delivery_note_id JOIN suppliers s ON s.id = d.supplier_id
                                     WHERE l.org_id = ? AND l.ingredient_id = ? ORDER BY d.delivery_date DESC, l.id DESC LIMIT 25`).all(ctx.orgId, id)
   const waste = ctx.db.prepare('SELECT id, occurred_on, qty, unit, reason, estimated_cost FROM waste_records WHERE org_id = ? AND ingredient_id = ? ORDER BY occurred_on DESC LIMIT 20').all(ctx.orgId, id)
-  return { ingredient, usage, purchases, prices: priceHistory(ctx, id, 30), waste, stock: stockLevels(ctx, { ingredientId: id }), movements: movements(ctx, id, 30) }
+  return { ingredient, usage, purchases, prices: priceHistory(ctx, id, 30), waste, ...(moduleEnabled(ctx.db, ctx.orgId, 'inventory') ? { stock: stockLevels(ctx, { ingredientId: id }), movements: movements(ctx, id, 30) } : { stock: [], movements: [] }) }
 })
 
 export const PATCH = route({ body: ingredientSchema.partial() }, ({ ctx, params, body }) => {

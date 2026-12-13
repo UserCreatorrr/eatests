@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, errorMessage } from '@/lib/api'
 import { tk, ff } from '@/lib/design'
+import { useModules } from '@/lib/useModules'
 import { eur, fecha, num, pct } from '@/lib/format'
 import { UNIT_OPTIONS, unitsCompatibleWith } from '@/lib/units-ui'
 import { Btn, Field, Input, Note, Select } from './ui'
@@ -24,6 +25,7 @@ function badge(p: number) {
 }
 
 export default function FoodCostCalculator({ recipeId, onOpenPreparation, onSaved }: { recipeId: number; onOpenPreparation?: (id: number) => void; onSaved?: () => void }) {
+  const modules = useModules()
   const [recipe, setRecipe] = useState<Recipe | null>(null)
   const [lines, setLines] = useState<Line[]>([])
   const [cost, setCost] = useState<Cost | null>(null)
@@ -208,7 +210,7 @@ export default function FoodCostCalculator({ recipeId, onOpenPreparation, onSave
         <p style={lab}>Registrar producción</p>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <Input type="number" min={1} step="1" placeholder="raciones" value={prod.portions} onChange={e => setProd(p => ({ ...p, portions: e.target.value }))} style={{ width: 110 }} />
-          <label style={{ fontFamily: ff.mono, fontSize: 11, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={prod.consume} onChange={e => setProd(p => ({ ...p, consume: e.target.checked }))} /> descontar ingredientes del stock</label>
+          {modules.inventory && <label style={{ fontFamily: ff.mono, fontSize: 11, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={prod.consume} onChange={e => setProd(p => ({ ...p, consume: e.target.checked }))} /> descontar ingredientes del stock</label>}
           <Btn kind="ghost" onClick={registerProduction} disabled={busy || !prod.portions}>REGISTRAR</Btn>
           <span style={{ fontFamily: ff.mono, fontSize: 10.5, color: tk.iron40 }}>Alimenta el consumo teórico de Analytics.</span>
         </div>

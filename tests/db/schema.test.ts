@@ -25,7 +25,7 @@ beforeEach(() => {
 describe('migraciones', () => {
   it('aplica el esquema y queda sin claves rotas', () => {
     const m = db.prepare('SELECT id, name FROM schema_migrations').all()
-    expect(m).toEqual([{ id: 1, name: 'initial' }])
+    expect(m).toEqual([{ id: 1, name: 'initial' }, { id: 2, name: 'org_modules' }])
     expect(db.pragma('foreign_key_check')).toEqual([])
     expect(db.pragma('foreign_keys', { simple: true })).toBe(1)
   })

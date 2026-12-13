@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic'
 import { useCallback, useEffect, useState } from 'react'
 import { api, errorMessage } from '@/lib/api'
 import { tk, ff } from '@/lib/design'
+import { useModules } from '@/lib/useModules'
 import { eur, fecha, hoyIso, num } from '@/lib/format'
 import { unitsCompatibleWith } from '@/lib/units-ui'
 import { Btn, Empty, Field, Input, Loading, Note, Page, Panel, Select, Stat, Table, Td, Tr } from '@/components/ui'
@@ -13,6 +14,7 @@ const SERVICIOS = ['Desayuno', 'Comida', 'Cena', 'Entre servicios', 'Prep']
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export default function MermaPage() {
+  const modules = useModules()
   const [ings, setIngs] = useState<any[]>([])
   const [recipes, setRecipes] = useState<any[]>([])
   const [rows, setRows] = useState<any[]>([])
@@ -85,7 +87,7 @@ export default function MermaPage() {
               <Field label="Fecha"><Input type="date" value={form.occurredOn} onChange={e => setForm(f => ({ ...f, occurredOn: e.target.value }))} /></Field>
               <Field label="Comentario"><Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} /></Field>
             </div>
-            {form.kind === 'ingredient' && form.ingredientId && <label style={{ fontFamily: ff.mono, fontSize: 11, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={form.consumeStock} onChange={e => setForm(f => ({ ...f, consumeStock: e.target.checked }))} /> descontar del stock</label>}
+            {modules.inventory && form.kind === 'ingredient' && form.ingredientId && <label style={{ fontFamily: ff.mono, fontSize: 11, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={form.consumeStock} onChange={e => setForm(f => ({ ...f, consumeStock: e.target.checked }))} /> descontar del stock</label>}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontFamily: ff.mono, fontSize: 11.5, color: tk.iron60 }}>Coste estimado: <strong style={{ color: preview != null ? tk.iron : tk.iron40, fontFamily: ff.display, fontSize: 15 }}>{preview != null ? eur(preview) : '—'}</strong></span>
               <Btn onClick={save} disabled={saving || !form.qty || (form.kind === 'ingredient' ? (!form.ingredientId && !form.description) || !form.unit : !form.recipeId && !form.description)}>{saving ? 'GUARDANDO…' : 'REGISTRAR MERMA →'}</Btn>

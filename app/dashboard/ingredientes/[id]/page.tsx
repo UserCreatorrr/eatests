@@ -5,11 +5,13 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { api, errorMessage } from '@/lib/api'
+import { useModules } from '@/lib/useModules'
 import { tk, ff } from '@/lib/design'
 import { ESTADO_ALBARAN, eur, fecha, num, pct } from '@/lib/format'
 import { Badge, Btn, Delta, Empty, Field, Input, Loading, Modal, Page, Panel, Table, Td, Tr } from '@/components/ui'
 
 export default function FichaIngredientePage() {
+  const modules = useModules()
   const { id } = useParams<{ id: string }>()
   const [data, setData] = useState<any>(null)
   const [error, setError] = useState('')
@@ -30,6 +32,7 @@ export default function FichaIngredientePage() {
 
   if (error) return <div style={{ padding: 40, fontFamily: ff.mono, fontSize: 13, color: tk.terra }}>{error}</div>
   if (!data) return <Loading />
+  const inv = modules.inventory
   const { ingredient: ing, usage, purchases, prices, waste, stock, movements } = data
   const stockQty = stock.reduce((s: number, l: any) => s + l.qty, 0)
 
@@ -43,7 +46,7 @@ export default function FichaIngredientePage() {
           <Info label="IVA" value={ing.vat_rate != null ? `${ing.vat_rate}%` : '—'} />
           <Info label="Proveedor" value={ing.supplier_name || 'Sin asignar'} link={ing.supplier_id ? `/dashboard/proveedores/${ing.supplier_id}` : undefined} />
           <Info label="Almacén" value={ing.warehouse_name || 'Sin asignar'} />
-          <Info label="Stock teórico" value={stock.length ? `${num(stockQty)} ${ing.base_unit}` : 'Sin movimientos'} />
+          {inv && <Info label="Stock teórico" value={stock.length ? `${num(stockQty)} ${ing.base_unit}` : 'Sin movimientos'} />}
           <Info label="Última compra" value={purchases[0] ? fecha(purchases[0].date) : '—'} />
         </div>
       </Panel>
@@ -99,7 +102,7 @@ export default function FichaIngredientePage() {
         </Table>
       </Panel>
 
-      {movements.length > 0 && (
+      {inv && movements.length > 0 && (
         <Panel title={`Movimientos de stock · ${movements.length}`}>
           <Table head={['Fecha', 'Tipo', 'Cantidad', 'Almacén', 'Nota']} right={[2]}>
             {movements.map((m: any) => (

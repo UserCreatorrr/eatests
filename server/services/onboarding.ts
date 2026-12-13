@@ -57,11 +57,11 @@ export interface Proposal { dish: string; salePrice: number | null; portions: nu
 /** Pide a la IA escandallos razonables usando SOLO el catálogo extraído, y cuesta cada línea con unidades normalizadas. */
 export async function matchProposals(_ctx: Ctx, input: unknown, llm: Llm): Promise<{ proposals: Proposal[] }> {
   const d = matchSchema.parse(input)
-  const catalog = d.ingredients.map((i, idx) => `${idx + 1}. ${i.name} — ${i.unitPrice}€/${i.unit || 'ud'}`).join('\n')
+  const catalog = d.ingredients.map((i, idx) => `${idx + 1}. ${i.name} · ${i.unitPrice}€/${i.unit || 'ud'}`).join('\n')
   const proposals: Proposal[] = []
   for (let i = 0; i < d.dishes.length; i += 8) {
     const batch = d.dishes.slice(i, i + 8)
-    const dishesStr = batch.map(p => `- ${p.name}${p.salePrice ? ` (PVP ${p.salePrice}€)` : ''}${p.description ? ` — ${p.description}` : ''}`).join('\n')
+    const dishesStr = batch.map(p => `- ${p.name}${p.salePrice ? ` (PVP ${p.salePrice}€)` : ''}${p.description ? ` · ${p.description}` : ''}`).join('\n')
     const prompt = `Eres un chef profesional que escandalla recetas. Para cada plato, deduce qué ingredientes del CATÁLOGO se usan y con qué cantidad por ración estándar.
 
 CATÁLOGO (precio por unidad):

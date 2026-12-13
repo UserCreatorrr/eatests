@@ -146,6 +146,6 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
 }
 
 export function Delta({ pct: v }: { pct: number | null | undefined }) {
-  if (v == null) return <span style={{ color: tk.iron40 }}>—</span>
+  if (v == null) return <span style={{ color: tk.iron40 }}>-</span>
   return <span style={{ fontWeight: 600, color: v > 0 ? tk.terra : v < 0 ? tk.appleDeep : tk.iron40 }}>{v > 0 ? '+' : ''}{v}%</span>
 }

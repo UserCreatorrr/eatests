@@ -10,4 +10,4 @@ export const GET = route({}, ({ ctx, params }) => {
   return { ...invoice, image, candidates: unbilledDeliveryNotes(ctx, invoice.supplier_id) }
 })
 
-export const DELETE = route({}, ({ ctx, params }) => { deleteInvoice(ctx, Number(params.id)); return { ok: true } })
+export const DELETE = route({ role: 'owner' }, ({ ctx, params }) => { deleteInvoice(ctx, Number(params.id)); return { ok: true } })

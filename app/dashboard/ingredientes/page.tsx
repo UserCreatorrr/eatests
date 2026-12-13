@@ -107,12 +107,12 @@ export default function IngredientesPage() {
           <Table head={['Código', 'Nombre', 'Categoría', 'Unidad', 'Coste', 'IVA', 'Almacén', 'Proveedor', '']} right={[4]}>
             {visible.map(r => (
               <Tr key={r.id}>
-                <Td style={{ color: tk.iron40 }}>{r.code || '—'}</Td>
+                <Td style={{ color: tk.iron40 }}>{r.code || '-'}</Td>
                 <Td><Link href={`/dashboard/ingredientes/${r.id}`} style={{ fontFamily: ff.display, fontWeight: 600, fontSize: 13, color: tk.iron, textDecoration: 'none', borderBottom: `1.5px solid ${tk.apple}` }}>{r.name}</Link></Td>
-                <Td style={{ color: tk.iron60 }}>{r.category || '—'}</Td>
+                <Td style={{ color: tk.iron60 }}>{r.category || '-'}</Td>
                 <Td>{r.base_unit}</Td>
                 <Td right>{r.cost ? <>{eur(r.cost)}<span style={{ color: tk.iron40 }}>/{r.base_unit}</span></> : <span style={{ color: tk.terra }}>sin coste</span>}</Td>
-                <Td style={{ color: tk.iron60 }}>{r.vat_rate != null ? `${r.vat_rate}%` : '—'}</Td>
+                <Td style={{ color: tk.iron60 }}>{r.vat_rate != null ? `${r.vat_rate}%` : '-'}</Td>
                 <Td>{r.warehouse_name ? <Badge>{r.warehouse_name}</Badge> : <span style={{ color: tk.terra, opacity: 0.7, fontSize: 10.5 }}>sin asignar</span>}</Td>
                 <Td style={{ minWidth: 190 }}>
                   {assigning === r.id ? (
@@ -142,7 +142,7 @@ export default function IngredientesPage() {
           <div style={{ marginTop: 12 }}>
             <Field label="Categoría" hint="Al elegirla se propone el IVA habitual.">
               <Select value={form.category} onChange={e => { const cat = e.target.value; setForm(p => ({ ...p, category: cat, vatRate: p.vatRate || (cat ? String(ivaPorCategoria(cat)) : '') })) }}>
-                <option value="">— seleccionar —</option>
+                <option value="">- seleccionar -</option>
                 {CATEGORIAS_INGREDIENTE.map(c => <option key={c} value={c}>{c}</option>)}
               </Select>
             </Field>
@@ -152,13 +152,13 @@ export default function IngredientesPage() {
               <Select value={form.baseUnit} onChange={e => setForm(p => ({ ...p, baseUnit: e.target.value }))}>{BASE_UNIT_OPTIONS.map(u => <option key={u.value} value={u.value}>{u.label}</option>)}</Select>
             </Field>
             <Field label={`Coste (€/${form.baseUnit})`}><Input type="number" step="0.0001" min={0} value={form.cost} onChange={e => setForm(p => ({ ...p, cost: e.target.value }))} /></Field>
-            <Field label="IVA"><Select value={form.vatRate} onChange={e => setForm(p => ({ ...p, vatRate: e.target.value }))}><option value="">—</option>{IVA_OPTIONS.map(v => <option key={v} value={v}>{v}%</option>)}</Select></Field>
+            <Field label="IVA"><Select value={form.vatRate} onChange={e => setForm(p => ({ ...p, vatRate: e.target.value }))}><option value="">-</option>{IVA_OPTIONS.map(v => <option key={v} value={v}>{v}%</option>)}</Select></Field>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
             <Field label="Proveedor" hint="Con proveedor hace falta precio.">
-              <Select value={form.supplierId} onChange={e => setForm(p => ({ ...p, supplierId: e.target.value }))}><option value="">— sin asignar —</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
+              <Select value={form.supplierId} onChange={e => setForm(p => ({ ...p, supplierId: e.target.value }))}><option value="">- sin asignar -</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
             </Field>
-            <Field label="Almacén"><Select value={form.warehouseId} onChange={e => setForm(p => ({ ...p, warehouseId: e.target.value }))}><option value="">— sin asignar —</option>{warehouses.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</Select></Field>
+            <Field label="Almacén"><Select value={form.warehouseId} onChange={e => setForm(p => ({ ...p, warehouseId: e.target.value }))}><option value="">- sin asignar -</option>{warehouses.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</Select></Field>
           </div>
           {form.baseUnit === 'kg' && (
             <div style={{ marginTop: 12 }}>

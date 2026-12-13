@@ -8,6 +8,6 @@ export const GET = route({}, ({ ctx, params }) => {
   return { recipe: getRecipe(ctx, id), lines: recipeLines(ctx, id), cost: recipeCost(ctx, id) }
 })
 
-export const PATCH = route({ body: recipeSchema.partial() }, ({ ctx, params, body }) => updateRecipe(ctx, Number(params.id), body))
+export const PATCH = route({ role: 'manager', body: recipeSchema.partial() }, ({ ctx, params, body }) => updateRecipe(ctx, Number(params.id), body))
 
-export const DELETE = route({}, ({ ctx, params }) => removeRecipe(ctx, Number(params.id)))
+export const DELETE = route({ role: 'owner' }, ({ ctx, params }) => removeRecipe(ctx, Number(params.id)))

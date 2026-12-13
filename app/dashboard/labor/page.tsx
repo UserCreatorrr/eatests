@@ -37,14 +37,14 @@ export default function LaborOverviewPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginBottom: 18 }}>
             <Stat label="Labor cost" value={eur(s.coste_total)} sub={`${num(s.horas_plan, 1)} h plan · ${num(s.horas_real, 1)} h real`} />
             <Stat label="Labor %" value={pct(s.labor_pct)} sub="coste / ventas netas · objetivo ≤ 25%" tone={tone(s.labor_pct)} />
-            <Stat label="SPLH" value={s.splh != null ? `${eur(s.splh)}/h` : '—'} sub="ventas por hora planificada" />
+            <Stat label="SPLH" value={s.splh != null ? `${eur(s.splh)}/h` : '-'} sub="ventas por hora planificada" />
             <Stat label="Coste medio / h" value={eur(s.coste_medio_hora)} sub="media ponderada" />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, alignItems: 'start' }}>
             <Panel title="Coste por rol">{s.por_rol.length === 0 ? <EmptyLabor /> : <Table head={['Rol', 'Horas', 'Coste', '%']} right={[1, 2, 3]}>{s.por_rol.map((r: any, i: number) => <Tr key={i}><Td>{r.rol}</Td><Td right>{num(r.horas, 1)}</Td><Td right>{eur(r.coste)}</Td><Td right>{pct(r.pct)}</Td></Tr>)}</Table>}</Panel>
-            <Panel title="Coste por servicio">{s.por_servicio.length === 0 ? <EmptyLabor /> : <Table head={['Servicio', 'Horas', 'Coste', 'Ventas', 'Labor %']} right={[1, 2, 3, 4]}>{s.por_servicio.map((r: any, i: number) => <Tr key={i}><Td>{r.servicio}</Td><Td right>{num(r.horas, 1)}</Td><Td right>{eur(r.coste)}</Td><Td right>{r.ventas ? eur(r.ventas) : '—'}</Td><Td right style={{ color: r.labor_pct > 30 ? tk.terra : r.labor_pct > 25 ? tk.clay : tk.iron }}>{pct(r.labor_pct)}</Td></Tr>)}</Table>}</Panel>
+            <Panel title="Coste por servicio">{s.por_servicio.length === 0 ? <EmptyLabor /> : <Table head={['Servicio', 'Horas', 'Coste', 'Ventas', 'Labor %']} right={[1, 2, 3, 4]}>{s.por_servicio.map((r: any, i: number) => <Tr key={i}><Td>{r.servicio}</Td><Td right>{num(r.horas, 1)}</Td><Td right>{eur(r.coste)}</Td><Td right>{r.ventas ? eur(r.ventas) : '-'}</Td><Td right style={{ color: r.labor_pct > 30 ? tk.terra : r.labor_pct > 25 ? tk.clay : tk.iron }}>{pct(r.labor_pct)}</Td></Tr>)}</Table>}</Panel>
           </div>
-          <Panel title="Evolución por día">{s.por_dia.length === 0 ? <EmptyLabor /> : <Table head={['Fecha', 'Horas', 'Coste', 'Ventas', 'Labor %', 'SPLH']} right={[1, 2, 3, 4, 5]}>{s.por_dia.map((r: any, i: number) => <Tr key={i}><Td>{fecha(r.fecha)}</Td><Td right>{num(r.horas, 1)}</Td><Td right>{eur(r.coste)}</Td><Td right>{r.ventas ? eur(r.ventas) : '—'}</Td><Td right style={{ color: r.labor_pct > 30 ? tk.terra : r.labor_pct > 25 ? tk.clay : tk.iron }}>{pct(r.labor_pct)}</Td><Td right>{r.splh != null ? `${eur(r.splh)}/h` : '—'}</Td></Tr>)}</Table>}</Panel>
+          <Panel title="Evolución por día">{s.por_dia.length === 0 ? <EmptyLabor /> : <Table head={['Fecha', 'Horas', 'Coste', 'Ventas', 'Labor %', 'SPLH']} right={[1, 2, 3, 4, 5]}>{s.por_dia.map((r: any, i: number) => <Tr key={i}><Td>{fecha(r.fecha)}</Td><Td right>{num(r.horas, 1)}</Td><Td right>{eur(r.coste)}</Td><Td right>{r.ventas ? eur(r.ventas) : '-'}</Td><Td right style={{ color: r.labor_pct > 30 ? tk.terra : r.labor_pct > 25 ? tk.clay : tk.iron }}>{pct(r.labor_pct)}</Td><Td right>{r.splh != null ? `${eur(r.splh)}/h` : '-'}</Td></Tr>)}</Table>}</Panel>
         </>
       )}
     </Page>

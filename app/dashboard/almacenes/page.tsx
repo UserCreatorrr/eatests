@@ -80,7 +80,7 @@ export default function AlmacenesPage() {
               {levels.map((l, i) => (
                 <Tr key={i}>
                   <Td><Link href={`/dashboard/ingredientes/${l.ingredient_id}`} style={{ color: tk.iron, textDecoration: 'none', borderBottom: `1px solid ${tk.iron40}` }}>{l.name}</Link></Td>
-                  <Td style={{ color: tk.iron60 }}>{l.warehouse_name || '—'}</Td>
+                  <Td style={{ color: tk.iron60 }}>{l.warehouse_name || '-'}</Td>
                   <Td right style={{ fontWeight: 600, color: l.qty < 0 ? tk.terra : tk.iron }}>{num(l.qty)} {l.base_unit}</Td>
                   <Td right>{eur(l.value)}</Td>
                   <Td style={{ color: tk.iron60 }}>{fecha(l.last_movement)}</Td>
@@ -94,7 +94,7 @@ export default function AlmacenesPage() {
           {groups.map(([name, items]) => (
             <Panel key={name} title={<span style={{ color: name === 'Sin asignar' ? tk.terra : tk.iron }}>{name} · {items.length} referencia{items.length !== 1 ? 's' : ''}</span>} right={warehouses.find(w => w.name === name) ? <span style={{ fontFamily: ff.mono, fontSize: 10, color: tk.iron40 }}>{KIND[warehouses.find(w => w.name === name)!.kind]}</span> : undefined}>
               <Table head={['Ingrediente', 'Categoría', 'Proveedor', 'Coste']} right={[3]}>
-                {items.map(i => <Tr key={i.id}><Td style={{ fontFamily: ff.display, fontWeight: 600, fontSize: 12.5 }}>{i.name}</Td><Td style={{ color: tk.iron60 }}>{i.category || '—'}</Td><Td style={{ color: tk.iron60 }}>{i.supplier_name || 'sin proveedor'}</Td><Td right>{i.cost != null ? `${eur(i.cost)}/${i.base_unit}` : '—'}</Td></Tr>)}
+                {items.map(i => <Tr key={i.id}><Td style={{ fontFamily: ff.display, fontWeight: 600, fontSize: 12.5 }}>{i.name}</Td><Td style={{ color: tk.iron60 }}>{i.category || '-'}</Td><Td style={{ color: tk.iron60 }}>{i.supplier_name || 'sin proveedor'}</Td><Td right>{i.cost != null ? `${eur(i.cost)}/${i.base_unit}` : '-'}</Td></Tr>)}
               </Table>
             </Panel>
           ))}
@@ -113,7 +113,7 @@ export default function AlmacenesPage() {
       {modal === 'ajuste' && (
         <Modal title="Ajuste de stock" onClose={() => setModal(null)} width={460}>
           <Note>Un ajuste corrige las existencias sin tocar el pasado: positivo entra, negativo sale.</Note>
-          <Field label="Ingrediente"><Select value={form.ingredientId ?? ''} onChange={e => { const ing = ings.find(i => String(i.id) === e.target.value); setForm(p => ({ ...p, ingredientId: e.target.value, unit: ing?.base_unit ?? p.unit, warehouseId: ing?.warehouse_id ? String(ing.warehouse_id) : '' })) }}><option value="">— elegir —</option>{ings.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</Select></Field>
+          <Field label="Ingrediente"><Select value={form.ingredientId ?? ''} onChange={e => { const ing = ings.find(i => String(i.id) === e.target.value); setForm(p => ({ ...p, ingredientId: e.target.value, unit: ing?.base_unit ?? p.unit, warehouseId: ing?.warehouse_id ? String(ing.warehouse_id) : '' })) }}><option value="">- elegir -</option>{ings.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</Select></Field>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
             <Field label="Cantidad (±)"><Input type="number" step="any" value={form.qty ?? ''} onChange={e => setForm(p => ({ ...p, qty: e.target.value }))} /></Field>
             <Field label="Unidad"><Input value={form.unit ?? ''} onChange={e => setForm(p => ({ ...p, unit: e.target.value }))} /></Field>

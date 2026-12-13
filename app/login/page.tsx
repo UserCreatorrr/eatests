@@ -2,12 +2,14 @@
 
 import Image from 'next/image'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { useState, Suspense } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 
 const ERROR_MESSAGES: Record<string, string> = {
   google_denied: 'Acceso con Google cancelado.',
   google_failed: 'Error al iniciar sesión con Google. Inténtalo de nuevo.',
-  google_not_configured: 'Google OAuth no está configurado.',
+  google_not_configured: 'El acceso con Google no está activado.',
+  google_link_required: 'Esa cuenta entra con contraseña. Escríbela abajo (o recupérala si no la recuerdas).',
+  invite_required: 'El alta es solo por invitación. Pide acceso a quien gestiona tu cuenta.',
 }
 
 function LoginForm() {
@@ -20,6 +22,22 @@ function LoginForm() {
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState(ERROR_MESSAGES[errorKey] || '')
   const [isError, setIsError] = useState(!!errorKey)
+  const invite = searchParams.get('invite') || ''
+  const [inviteInfo, setInviteInfo] = useState<{ email: string; orgName: string; hasAccount: boolean } | null>(null)
+  const [accepted, setAccepted] = useState(false)
+
+  // El alta abierta la decide el servidor (OPEN_REGISTRATION). Por defecto, solo con invitación.
+  const [openSignup, setOpenSignup] = useState(false)
+  useEffect(() => { fetch('/api/auth/config').then(r => r.json()).then(d => setOpenSignup(!!d.openRegistration)).catch(() => {}) }, [])
+
+  useEffect(() => {
+    if (!invite) return
+    fetch(`/api/auth/invitation?token=${encodeURIComponent(invite)}`).then(r => r.json()).then(d => {
+      if (d?.error) { setMsg(d.error.message); setIsError(true); return }
+      setInviteInfo(d); setEmail(d.email); setMode(d.hasAccount ? 'login' : 'signup')
+    }).catch(() => {})
+  }, [invite])
+  const canSignup = openSignup || !!inviteInfo
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -31,7 +49,7 @@ function LoginForm() {
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...(invite ? { invite } : {}) }),
     })
     const data = await res.json()
 
@@ -45,7 +63,7 @@ function LoginForm() {
   }
 
   function signInWithGoogle() {
-    window.location.href = '/api/auth/google'
+    window.location.href = invite ? `/api/auth/google?invite=${encodeURIComponent(invite)}` : '/api/auth/google'
   }
 
   const inputStyle: React.CSSProperties = {
@@ -122,8 +140,14 @@ function LoginForm() {
             </p>
           </div>
 
+          {inviteInfo && (
+            <div style={{ backgroundColor: '#d6f9e0', border: '1px solid #0fa651', borderRadius: 10, padding: '11px 15px', marginBottom: 16, fontFamily: 'DM Mono, monospace', fontSize: 12, color: '#0a8f47' }}>
+              Te han invitado a <b>{inviteInfo.orgName}</b>. {inviteInfo.hasAccount ? 'Entra con tu cuenta para unirte.' : 'Crea tu contraseña o entra con Google.'}
+            </div>
+          )}
+
           {/* Tabs */}
-          <div style={{ display: 'flex', gap: 4, backgroundColor: '#e7e0d4', borderRadius: 12, padding: 4, marginBottom: 22 }}>
+          {canSignup && <div style={{ display: 'flex', gap: 4, backgroundColor: '#e7e0d4', borderRadius: 12, padding: 4, marginBottom: 22 }}>
             {(['login', 'signup'] as const).map(m => (
               <button
                 key={m}
@@ -140,7 +164,7 @@ function LoginForm() {
                 {m === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
               </button>
             ))}
-          </div>
+          </div>}
 
           {msg && (
             <div style={{
@@ -168,8 +192,14 @@ function LoginForm() {
               onFocus={e => e.currentTarget.style.borderColor = '#19f973'}
               onBlur={e => e.currentTarget.style.borderColor = '#e3dccf'}
             />
+            {mode === 'signup' && (
+              <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontFamily: 'DM Mono, monospace', fontSize: 11, color: '#3d3834', lineHeight: 1.5 }}>
+                <input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} required style={{ marginTop: 2 }} />
+                <span>Acepto los <a href="/legal/terminos" target="_blank" style={{ color: '#0a8f47' }}>términos</a> y la <a href="/legal/privacidad" target="_blank" style={{ color: '#0a8f47' }}>política de privacidad</a></span>
+              </label>
+            )}
             <button
-              type="submit" disabled={loading}
+              type="submit" disabled={loading || (mode === 'signup' && !accepted)}
               style={{
                 width: '100%', padding: '14px', borderRadius: 10, border: 'none', cursor: 'pointer',
                 backgroundColor: '#19f973', color: '#13361f', fontFamily: 'DM Mono, monospace',
@@ -179,6 +209,12 @@ function LoginForm() {
               {loading ? 'Cargando…' : mode === 'login' ? 'Entrar' : 'Crear cuenta'}
             </button>
           </form>
+
+          {mode === 'login' && (
+            <p style={{ textAlign: 'right', margin: '-8px 0 16px' }}>
+              <a href="/recuperar" style={{ fontFamily: 'DM Mono, monospace', fontSize: 11.5, color: '#3d3834', opacity: 0.6 }}>¿Has olvidado la contraseña?</a>
+            </p>
+          )}
 
           {/* Divider */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
@@ -209,7 +245,7 @@ function LoginForm() {
           </button>
 
           <p style={{ fontFamily: 'DM Mono, monospace', fontSize: 10.5, color: '#3d3834', opacity: 0.3, textAlign: 'center', marginTop: 18 }}>
-            Tus datos están aislados y son solo tuyos
+            Tus datos están aislados y son solo tuyos · <a href="/legal/privacidad" style={{ color: 'inherit' }}>Privacidad</a> · <a href="/legal/terminos" style={{ color: 'inherit' }}>Términos</a>
           </p>
         </div>
       </div>

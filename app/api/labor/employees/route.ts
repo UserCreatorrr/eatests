@@ -5,4 +5,4 @@ import { createEmployee, employeeSchema, listEmployees } from '@/server/services
 export const dynamic = 'force-dynamic'
 
 export const GET = route({ query: z.object({ all: z.string().optional() }) }, ({ ctx, query }) => ({ data: listEmployees(ctx, { includeInactive: query.all === '1' }) }))
-export const POST = route({ body: employeeSchema }, ({ ctx, body }) => createEmployee(ctx, body))
+export const POST = route({ role: 'manager', body: employeeSchema }, ({ ctx, body }) => createEmployee(ctx, body))

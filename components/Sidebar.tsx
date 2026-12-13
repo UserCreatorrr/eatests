@@ -9,7 +9,7 @@ import { useModules } from '@/lib/useModules'
 
 // ─── Geometría del menú lateral ──────────────────────────────────────────
 // Rail comprimido (solo iconos) que se despliega lateralmente en overlay al
-// pasar el ratón — el contenido conserva todo el ancho. El pin lo deja fijo
+// pasar el ratón · el contenido conserva todo el ancho. El pin lo deja fijo
 // expandido. Grupos en acordeón; el de la ruta activa se abre solo.
 const RAIL = 64
 const PANEL = 250
@@ -116,6 +116,12 @@ const sidebarGroups: NavGroup[] = [
     title: 'REPORTS',
     items: [
       { href: '/dashboard/reports/daily-brief', label: 'Daily Ops Brief', icon: I.report },
+    ],
+  },
+  {
+    title: 'DATOS',
+    items: [
+      { href: '/dashboard/importar', label: 'Importar datos', icon: I.report },
     ],
   },
 ]
@@ -405,7 +411,7 @@ function SidebarUser({ open }: { open: boolean }) {
           </span>
         </span>
         <div style={{ ...fadeStyle(open), minWidth: 0, flex: 1 }}>
-          <p style={{ fontFamily: display, fontWeight: 600, fontSize: 11.5, color: CREAM, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.name || user?.email || '—'}</p>
+          <p style={{ fontFamily: display, fontWeight: 600, fontSize: 11.5, color: CREAM, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.name || user?.email || '-'}</p>
           <p style={{ fontFamily: mono, fontSize: 9, color: CREAM, opacity: 0.45, margin: '1px 0 0', whiteSpace: 'nowrap' }}>Mi perfil</p>
         </div>
       </Link>

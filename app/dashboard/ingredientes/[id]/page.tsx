@@ -43,11 +43,11 @@ export default function FichaIngredientePage() {
         <div style={{ padding: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 14 }}>
           <Info label="Coste actual" value={ing.cost != null ? `${eur(ing.cost)}/${ing.base_unit}` : 'Sin coste'} />
           <Info label="Unidad base" value={ing.base_unit} />
-          <Info label="IVA" value={ing.vat_rate != null ? `${ing.vat_rate}%` : '—'} />
+          <Info label="IVA" value={ing.vat_rate != null ? `${ing.vat_rate}%` : '-'} />
           <Info label="Proveedor" value={ing.supplier_name || 'Sin asignar'} link={ing.supplier_id ? `/dashboard/proveedores/${ing.supplier_id}` : undefined} />
           <Info label="Almacén" value={ing.warehouse_name || 'Sin asignar'} />
           {inv && <Info label="Stock teórico" value={stock.length ? `${num(stockQty)} ${ing.base_unit}` : 'Sin movimientos'} />}
-          <Info label="Última compra" value={purchases[0] ? fecha(purchases[0].date) : '—'} />
+          <Info label="Última compra" value={purchases[0] ? fecha(purchases[0].date) : '-'} />
         </div>
       </Panel>
 
@@ -58,9 +58,9 @@ export default function FichaIngredientePage() {
               <Td>{fecha(l.date)}</Td>
               <Td><Link href={`/dashboard/compras/albaranes/${l.delivery_note_id}`} style={{ color: tk.appleDeep, fontWeight: 600, textDecoration: 'none' }}>{l.number}</Link></Td>
               <Td>{l.supplier}</Td>
-              <Td right>{l.qty != null ? `${num(l.qty)} ${l.unit ?? ''}` : '—'}</Td>
+              <Td right>{l.qty != null ? `${num(l.qty)} ${l.unit ?? ''}` : '-'}</Td>
               <Td right>{eur(l.unit_price)}</Td>
-              <Td right>{l.line_total_cents != null ? eur(l.line_total_cents / 100) : '—'}</Td>
+              <Td right>{l.line_total_cents != null ? eur(l.line_total_cents / 100) : '-'}</Td>
               <Td right><Delta pct={l.previous_unit_price && l.unit_price ? Math.round(((l.unit_price - l.previous_unit_price) / l.previous_unit_price) * 1000) / 10 : null} /></Td>
               <Td><Badge tone={l.status === 'validated' || l.status === 'invoiced' ? 'ok' : 'warn'}>{ESTADO_ALBARAN[l.status] ?? l.status}</Badge></Td>
             </Tr>
@@ -75,8 +75,8 @@ export default function FichaIngredientePage() {
             const delta = p.previous_price > 0 ? Math.round(((p.unit_price - p.previous_price) / p.previous_price) * 1000) / 10 : null
             return (
               <Tr key={p.id}>
-                <Td>{fecha(p.observed_on)}</Td><Td>{p.supplier_name || '—'}</Td>
-                <Td right>{p.previous_price != null ? eur(p.previous_price) : '—'}</Td>
+                <Td>{fecha(p.observed_on)}</Td><Td>{p.supplier_name || '-'}</Td>
+                <Td right>{p.previous_price != null ? eur(p.previous_price) : '-'}</Td>
                 <Td right style={{ fontWeight: 600 }}>{eur(p.unit_price)}/{ing.base_unit}</Td>
                 <Td right><Delta pct={delta} /></Td>
                 <Td style={{ color: tk.iron60 }}>{{ delivery_note: 'albarán', invoice: 'factura', manual: 'manual', import: 'importación', legacy: 'histórico' }[p.source_type as string] ?? p.source_type}{p.source_type === 'delivery_note' && p.source_id ? <> · <Link href={`/dashboard/compras/albaranes/${p.source_id}`} style={{ color: tk.appleDeep, textDecoration: 'none' }}>ver</Link></> : null}</Td>
@@ -93,9 +93,9 @@ export default function FichaIngredientePage() {
             <Tr key={r.id}>
               <Td><Link href={`/dashboard/sangrado?receta=${r.id}`} style={{ color: tk.appleDeep, fontWeight: 600, textDecoration: 'none' }}>{r.name}</Link></Td>
               <Td>{r.kind === 'preparation' ? 'elaboración' : 'plato'}</Td>
-              <Td right>{r.lineQty != null ? `${num(r.lineQty)} ${r.lineUnit}` : '—'}</Td>
-              <Td right>{r.kind === 'dish' ? eur(r.salePrice) : '—'}</Td>
-              <Td right>{r.kind === 'dish' ? pct(r.foodCostPct) : '—'}</Td>
+              <Td right>{r.lineQty != null ? `${num(r.lineQty)} ${r.lineUnit}` : '-'}</Td>
+              <Td right>{r.kind === 'dish' ? eur(r.salePrice) : '-'}</Td>
+              <Td right>{r.kind === 'dish' ? pct(r.foodCostPct) : '-'}</Td>
             </Tr>
           ))}
           {usage.length === 0 && <Tr><Td colSpan={5}><Empty>Ningún escandallo usa este ingrediente.</Empty></Td></Tr>}
@@ -106,7 +106,7 @@ export default function FichaIngredientePage() {
         <Panel title={`Movimientos de stock · ${movements.length}`}>
           <Table head={['Fecha', 'Tipo', 'Cantidad', 'Almacén', 'Nota']} right={[2]}>
             {movements.map((m: any) => (
-              <Tr key={m.id}><Td>{fecha(m.occurred_at)}</Td><Td>{m.kind}</Td><Td right style={{ color: m.qty < 0 ? tk.terra : tk.appleDeep, fontWeight: 600 }}>{m.qty > 0 ? '+' : ''}{num(m.qty)} {ing.base_unit}</Td><Td>{m.warehouse_name || '—'}</Td><Td style={{ color: tk.iron60 }}>{m.note || '—'}</Td></Tr>
+              <Tr key={m.id}><Td>{fecha(m.occurred_at)}</Td><Td>{m.kind}</Td><Td right style={{ color: m.qty < 0 ? tk.terra : tk.appleDeep, fontWeight: 600 }}>{m.qty > 0 ? '+' : ''}{num(m.qty)} {ing.base_unit}</Td><Td>{m.warehouse_name || '-'}</Td><Td style={{ color: tk.iron60 }}>{m.note || '-'}</Td></Tr>
             ))}
           </Table>
         </Panel>
@@ -115,7 +115,7 @@ export default function FichaIngredientePage() {
       {waste.length > 0 && (
         <Panel title={`Mermas registradas · ${waste.length}`}>
           <Table head={['Fecha', 'Cantidad', 'Motivo', 'Coste estimado']} right={[1, 3]}>
-            {waste.map((m: any) => <Tr key={m.id}><Td>{fecha(m.occurred_on)}</Td><Td right>{num(m.qty)} {m.unit}</Td><Td>{m.reason || '—'}</Td><Td right style={{ color: tk.terra, fontWeight: 600 }}>{eur(m.estimated_cost)}</Td></Tr>)}
+            {waste.map((m: any) => <Tr key={m.id}><Td>{fecha(m.occurred_on)}</Td><Td right>{num(m.qty)} {m.unit}</Td><Td>{m.reason || '-'}</Td><Td right style={{ color: tk.terra, fontWeight: 600 }}>{eur(m.estimated_cost)}</Td></Tr>)}
           </Table>
         </Panel>
       )}

@@ -1,4 +1,4 @@
-// MarginBite design tokens — editorial operational.
+// MarginBite design tokens · editorial operational.
 // Use these instead of hardcoded hex anywhere in components.
 
 export const tk = {
@@ -17,7 +17,7 @@ export const tk = {
   creamBg:   '#f5f0e6',
   paper:     '#faf6ec',
 
-  // Semantic — warm tonal derivatives (NEVER bright red/blue/violet)
+  // Semantic · warm tonal derivatives (NEVER bright red/blue/violet)
   clay:      '#c97b3d',
   claySoft:  '#fcf2e8',
   terra:     '#a83e1e',

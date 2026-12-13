@@ -17,4 +17,4 @@ export const GET = route({}, ({ ctx, params }) => {
 export const PATCH = route({ body: deliveryNoteHeaderSchema }, ({ ctx, params, body }) => updateDeliveryNote(ctx, Number(params.id), body))
 
 // Solo albaranes sin validar: los validados ya movieron precios y stock.
-export const DELETE = route({}, ({ ctx, params }) => { deleteDeliveryNote(ctx, Number(params.id)); return { ok: true } })
+export const DELETE = route({ role: 'manager' }, ({ ctx, params }) => { deleteDeliveryNote(ctx, Number(params.id)); return { ok: true } })

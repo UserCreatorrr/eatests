@@ -94,7 +94,7 @@ export default function EscaneoPage() {
           <Panel title="Cabecera detectada">
             <div style={{ padding: 16, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
               <Field label="Proveedor" hint={header.supplierId ? `↳ ${scan.header.supplierName}` : header.vendor ? 'no está en el catálogo' : undefined}>
-                <Select value={header.supplierId ?? ''} onChange={e => setHeader((h: any) => ({ ...h, supplierId: e.target.value ? Number(e.target.value) : null }))}><option value="">{header.vendor ? `${header.vendor} (nuevo)` : '— elegir —'}</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
+                <Select value={header.supplierId ?? ''} onChange={e => setHeader((h: any) => ({ ...h, supplierId: e.target.value ? Number(e.target.value) : null }))}><option value="">{header.vendor ? `${header.vendor} (nuevo)` : '- elegir -'}</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
               </Field>
               <Field label="Nº documento"><Input value={header.number ?? ''} onChange={e => setHeader((h: any) => ({ ...h, number: e.target.value }))} /></Field>
               <Field label="Fecha"><Input type="date" value={header.date ?? ''} onChange={e => setHeader((h: any) => ({ ...h, date: e.target.value }))} /></Field>
@@ -116,12 +116,12 @@ export default function EscaneoPage() {
                 <Tr key={i}>
                   <Td style={{ opacity: l.excluded ? 0.4 : 1 }}>{l.description}</Td>
                   <Td right><Input type="number" step="any" value={l.qty ?? ''} onChange={e => setL(i, { qty: e.target.value === '' ? null : Number(e.target.value) })} style={{ width: 80, padding: '4px 6px', textAlign: 'right' }} /></Td>
-                  <Td><Select value={l.unit ?? ''} onChange={e => setL(i, { unit: e.target.value || null })} style={{ width: 80, padding: '4px 6px', borderColor: l.unit ? tk.iron20 : tk.clay }}><option value="">—</option>{UNIT_OPTIONS.map(u => <option key={u.value} value={u.value}>{u.value}</option>)}</Select></Td>
+                  <Td><Select value={l.unit ?? ''} onChange={e => setL(i, { unit: e.target.value || null })} style={{ width: 80, padding: '4px 6px', borderColor: l.unit ? tk.iron20 : tk.clay }}><option value="">-</option>{UNIT_OPTIONS.map(u => <option key={u.value} value={u.value}>{u.value}</option>)}</Select></Td>
                   <Td right><Input type="number" step="0.0001" value={l.unitPrice ?? ''} onChange={e => setL(i, { unitPrice: e.target.value === '' ? null : Number(e.target.value) })} style={{ width: 90, padding: '4px 6px', textAlign: 'right' }} /></Td>
-                  <Td><Select value={l.vatRate ?? ''} onChange={e => setL(i, { vatRate: e.target.value === '' ? null : Number(e.target.value) })} style={{ width: 70, padding: '4px 6px', borderColor: l.vatRate == null ? tk.clay : tk.iron20 }}><option value="">—</option>{IVA_OPTIONS.map(v => <option key={v} value={v}>{v}%</option>)}</Select></Td>
+                  <Td><Select value={l.vatRate ?? ''} onChange={e => setL(i, { vatRate: e.target.value === '' ? null : Number(e.target.value) })} style={{ width: 70, padding: '4px 6px', borderColor: l.vatRate == null ? tk.clay : tk.iron20 }}><option value="">-</option>{IVA_OPTIONS.map(v => <option key={v} value={v}>{v}%</option>)}</Select></Td>
                   <Td style={{ minWidth: 220 }}>
                     <Select value={l.create ? '__create__' : (l.ingredientId ?? '')} onChange={e => remap(i, e.target.value)} style={{ padding: '4px 6px', borderColor: l.ingredientId ? (l.match === 'partial' ? tk.clay : tk.iron20) : l.create ? tk.appleDeep : tk.terra }}>
-                      <option value="">— sin mapear —</option>
+                      <option value="">- sin mapear -</option>
                       <option value="__create__">+ Crear «{l.description.slice(0, 40)}» como ingrediente nuevo</option>
                       {ings.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
                     </Select>

@@ -59,7 +59,7 @@ export default function MermaPage() {
     <Page eyebrow="Food cost · Merma / desperdicio" title="¿Qué pérdida tienes que controlar?" subtitle="Registra pérdidas de ingredientes o platos. El coste sale del catálogo (en su unidad base) o del escandallo, y alimenta el food cost real.">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginBottom: 20 }}>
         <Stat label="Merma este mes" value={eur(monthCost)} sub={`${stats?.month_total?.n ?? 0} eventos`} tone={monthCost > 300 ? 'crit' : monthCost > 100 ? 'warn' : undefined} />
-        <Stat label="Top motivo" value={stats?.byReason?.[0] ? cap(stats.byReason[0].reason) : '—'} sub={stats?.byReason?.[0] ? eur(stats.byReason[0].cost) : 'sin datos'} />
+        <Stat label="Top motivo" value={stats?.byReason?.[0] ? cap(stats.byReason[0].reason) : '-'} sub={stats?.byReason?.[0] ? eur(stats.byReason[0].cost) : 'sin datos'} />
         <Stat label="Acumulado año" value={eur(stats?.year_total?.cost ?? 0)} />
       </div>
       {msg && <Note tone="crit">{msg}</Note>}
@@ -70,14 +70,14 @@ export default function MermaPage() {
               {(['ingredient', 'dish'] as const).map(t => <button key={t} onClick={() => setForm(f => ({ ...f, kind: t, unit: '' }))} style={{ padding: '6px 14px', background: form.kind === t ? tk.iron : tk.paper, color: form.kind === t ? tk.cream : tk.iron, border: 'none', cursor: 'pointer', fontFamily: ff.mono, fontSize: 10.5, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{t === 'ingredient' ? 'Ingrediente' : 'Plato / receta'}</button>)}
             </div>
             {form.kind === 'ingredient' ? (
-              <Field label="Ingrediente"><Select value={form.ingredientId} onChange={e => { const i = ings.find(x => String(x.id) === e.target.value); setForm(f => ({ ...f, ingredientId: e.target.value, unit: i?.base_unit ?? '' })) }}><option value="">— buscar en catálogo —</option>{ings.map(i => <option key={i.id} value={i.id}>{i.name}{i.cost ? ` · ${eur(i.cost)}/${i.base_unit}` : ''}</option>)}</Select></Field>
+              <Field label="Ingrediente"><Select value={form.ingredientId} onChange={e => { const i = ings.find(x => String(x.id) === e.target.value); setForm(f => ({ ...f, ingredientId: e.target.value, unit: i?.base_unit ?? '' })) }}><option value="">- buscar en catálogo -</option>{ings.map(i => <option key={i.id} value={i.id}>{i.name}{i.cost ? ` · ${eur(i.cost)}/${i.base_unit}` : ''}</option>)}</Select></Field>
             ) : (
-              <Field label="Plato"><Select value={form.recipeId} onChange={e => setForm(f => ({ ...f, recipeId: e.target.value }))}><option value="">— elegir receta —</option>{recipes.map(r => <option key={r.id} value={r.id}>{r.name} · {eur(r.per_portion)}/ración</option>)}</Select></Field>
+              <Field label="Plato"><Select value={form.recipeId} onChange={e => setForm(f => ({ ...f, recipeId: e.target.value }))}><option value="">- elegir receta -</option>{recipes.map(r => <option key={r.id} value={r.id}>{r.name} · {eur(r.per_portion)}/ración</option>)}</Select></Field>
             )}
             {!form.ingredientId && !form.recipeId && <Field label="O descripción libre"><Input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Ej: pan del día" /></Field>}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <Field label={form.kind === 'dish' ? 'Raciones' : 'Cantidad'}><Input type="number" step="any" min={0} value={form.qty} onChange={e => setForm(f => ({ ...f, qty: e.target.value }))} /></Field>
-              {form.kind === 'ingredient' && <Field label="Unidad"><Select value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}><option value="">—</option>{(ing ? unitsCompatibleWith(ing.base_unit) : unitsCompatibleWith(null)).map(u => <option key={u.value} value={u.value}>{u.value}</option>)}</Select></Field>}
+              {form.kind === 'ingredient' && <Field label="Unidad"><Select value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}><option value="">-</option>{(ing ? unitsCompatibleWith(ing.base_unit) : unitsCompatibleWith(null)).map(u => <option key={u.value} value={u.value}>{u.value}</option>)}</Select></Field>}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <Field label="Motivo"><Select value={form.reason} onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}>{MOTIVOS.map(m => <option key={m} value={m}>{cap(m)}</option>)}</Select></Field>
@@ -89,7 +89,7 @@ export default function MermaPage() {
             </div>
             {modules.inventory && form.kind === 'ingredient' && form.ingredientId && <label style={{ fontFamily: ff.mono, fontSize: 11, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={form.consumeStock} onChange={e => setForm(f => ({ ...f, consumeStock: e.target.checked }))} /> descontar del stock</label>}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontFamily: ff.mono, fontSize: 11.5, color: tk.iron60 }}>Coste estimado: <strong style={{ color: preview != null ? tk.iron : tk.iron40, fontFamily: ff.display, fontSize: 15 }}>{preview != null ? eur(preview) : '—'}</strong></span>
+              <span style={{ fontFamily: ff.mono, fontSize: 11.5, color: tk.iron60 }}>Coste estimado: <strong style={{ color: preview != null ? tk.iron : tk.iron40, fontFamily: ff.display, fontSize: 15 }}>{preview != null ? eur(preview) : '-'}</strong></span>
               <Btn onClick={save} disabled={saving || !form.qty || (form.kind === 'ingredient' ? (!form.ingredientId && !form.description) || !form.unit : !form.recipeId && !form.description)}>{saving ? 'GUARDANDO…' : 'REGISTRAR MERMA →'}</Btn>
             </div>
           </div>
@@ -104,7 +104,7 @@ export default function MermaPage() {
       <Panel title="Histórico de merma">
         {loading ? <Loading /> : rows.length === 0 ? <Empty>Sin registros. Añade el primero arriba.</Empty> : (
           <Table head={['Fecha', 'Producto', 'Cantidad', 'Motivo', 'Servicio', 'Coste', '']} right={[2, 5]}>
-            {rows.map(r => <Tr key={r.id}><Td>{fecha(r.occurred_on)}</Td><Td>{r.description}{r.kind === 'dish' && <span style={{ color: tk.iron40, marginLeft: 6, fontSize: 10 }}>plato</span>}</Td><Td right>{num(r.qty)} {r.unit}</Td><Td>{r.reason ? cap(r.reason) : '—'}</Td><Td>{r.service || '—'}</Td><Td right style={{ color: tk.terra, fontWeight: 600 }}>{eur(r.estimated_cost)}</Td><Td right><Btn small kind="danger" onClick={() => remove(r.id)}>×</Btn></Td></Tr>)}
+            {rows.map(r => <Tr key={r.id}><Td>{fecha(r.occurred_on)}</Td><Td>{r.description}{r.kind === 'dish' && <span style={{ color: tk.iron40, marginLeft: 6, fontSize: 10 }}>plato</span>}</Td><Td right>{num(r.qty)} {r.unit}</Td><Td>{r.reason ? cap(r.reason) : '-'}</Td><Td>{r.service || '-'}</Td><Td right style={{ color: tk.terra, fontWeight: 600 }}>{eur(r.estimated_cost)}</Td><Td right><Btn small kind="danger" onClick={() => remove(r.id)}>×</Btn></Td></Tr>)}
           </Table>
         )}
       </Panel>

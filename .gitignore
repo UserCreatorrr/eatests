@@ -42,3 +42,6 @@ marginbites.db-wal
 marginbite-v2.db
 marginbite-v2.db-shm
 marginbite-v2.db-wal
+
+# Copias locales
+backups/

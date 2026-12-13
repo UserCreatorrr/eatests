@@ -82,7 +82,7 @@ function TabDesviaciones() {
         <Panel title="Último precio frente al anterior del mismo proveedor">
           {!list.length ? <Empty>Sin desviaciones.</Empty> : (
             <Table head={['Ingrediente', 'Proveedor', 'Fecha', 'Anterior', 'Actual', 'Variación', 'Impacto mensual', 'Nivel']} right={[3, 4, 5, 6]}>
-              {list.map((x: any) => <Tr key={x.ingredientId}><Td><Link href={`/dashboard/ingredientes/${x.ingredientId}`} style={{ color: tk.iron, textDecoration: 'none', borderBottom: `1px solid ${tk.iron40}` }}>{x.name}</Link></Td><Td style={{ color: tk.iron60 }}>{x.supplier || '—'}</Td><Td>{fecha(x.observedOn)}</Td><Td right>{eur(x.previous)}/{x.unit}</Td><Td right style={{ fontWeight: 600 }}>{eur(x.current)}/{x.unit}</Td><Td right><Delta pct={x.changePct} /></Td><Td right>{x.monthlyImpact != null ? `${x.monthlyImpact > 0 ? '+' : ''}${eur(x.monthlyImpact)}` : '—'}</Td><Td><Badge tone={x.level === 'high' ? 'crit' : x.level === 'medium' ? 'warn' : 'neutral'}>{x.level === 'high' ? 'alta' : x.level === 'medium' ? 'media' : 'baja'}</Badge></Td></Tr>)}
+              {list.map((x: any) => <Tr key={x.ingredientId}><Td><Link href={`/dashboard/ingredientes/${x.ingredientId}`} style={{ color: tk.iron, textDecoration: 'none', borderBottom: `1px solid ${tk.iron40}` }}>{x.name}</Link></Td><Td style={{ color: tk.iron60 }}>{x.supplier || '-'}</Td><Td>{fecha(x.observedOn)}</Td><Td right>{eur(x.previous)}/{x.unit}</Td><Td right style={{ fontWeight: 600 }}>{eur(x.current)}/{x.unit}</Td><Td right><Delta pct={x.changePct} /></Td><Td right>{x.monthlyImpact != null ? `${x.monthlyImpact > 0 ? '+' : ''}${eur(x.monthlyImpact)}` : '-'}</Td><Td><Badge tone={x.level === 'high' ? 'crit' : x.level === 'medium' ? 'warn' : 'neutral'}>{x.level === 'high' ? 'alta' : x.level === 'medium' ? 'media' : 'baja'}</Badge></Td></Tr>)}
             </Table>
           )}
         </Panel>
@@ -132,7 +132,7 @@ function TabConsumo() {
           </Panel>
           <Panel title="Consumo teórico frente a compras recibidas (unidad base)">
             <Table head={['Ingrediente', 'Teórico', 'Comprado', 'Diferencia', 'Coste comprado']} right={[1, 2, 3, 4]}>
-              {d.comparison.map((c: any) => <Tr key={c.ingredientId}><Td>{c.name}{c.note && <div style={{ fontSize: 10, color: tk.iron40 }}>{c.note}</div>}</Td><Td right>{num(c.theoretical)} {c.unit}</Td><Td right>{c.purchased != null ? `${num(c.purchased)} ${c.unit}` : '—'}</Td><Td right style={{ fontWeight: 600, color: c.difference == null ? tk.iron40 : c.difference < 0 ? tk.terra : tk.iron }}>{c.difference != null ? `${c.difference > 0 ? '+' : ''}${num(c.difference)} ${c.unit}` : '—'}</Td><Td right>{eur(c.purchasedCost)}</Td></Tr>)}
+              {d.comparison.map((c: any) => <Tr key={c.ingredientId}><Td>{c.name}{c.note && <div style={{ fontSize: 10, color: tk.iron40 }}>{c.note}</div>}</Td><Td right>{num(c.theoretical)} {c.unit}</Td><Td right>{c.purchased != null ? `${num(c.purchased)} ${c.unit}` : '-'}</Td><Td right style={{ fontWeight: 600, color: c.difference == null ? tk.iron40 : c.difference < 0 ? tk.terra : tk.iron }}>{c.difference != null ? `${c.difference > 0 ? '+' : ''}${num(c.difference)} ${c.unit}` : '-'}</Td><Td right>{eur(c.purchasedCost)}</Td></Tr>)}
             </Table>
             <div style={{ padding: '10px 16px', fontFamily: ff.mono, fontSize: 10.5, color: tk.iron40 }}>Diferencia negativa: se consumió más de lo comprado este mes (stock anterior o merma). Positiva: se compró más de lo que piden las recetas.</div>
           </Panel>

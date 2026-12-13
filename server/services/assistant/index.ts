@@ -80,7 +80,7 @@ export async function executeTool(ctx: Ctx, name: string, a: any): Promise<strin
       const rows = listIngredients(ctx).filter(i => (i.cost ?? 0) > 0).sort((x, y) => a.orden === 'mas_barato' ? x.cost! - y.cost! : y.cost! - x.cost!).slice(0, a.n || 10)
       if (!rows.length) return 'No hay ingredientes con coste registrado.'
       return card('__CHART__', { chart: { tipo: 'bar', titulo: a.orden === 'mas_barato' ? 'Ingredientes más baratos' : 'Ingredientes más caros', datos: rows.slice(0, 8).map(r => ({ label: r.name, value: r.cost })), unidad: '€' },
-                                 text: rows.map((r, i) => `${i + 1}. ${r.name} — ${r.cost}€/${r.base_unit}`).join('\n') })
+                                 text: rows.map((r, i) => `${i + 1}. ${r.name} · ${r.cost}€/${r.base_unit}`).join('\n') })
     }
     case 'buscar_proveedor': {
       let rows = listSuppliers(ctx)
@@ -142,7 +142,7 @@ export async function executeTool(ctx: Ctx, name: string, a: any): Promise<strin
       const rows = Array.from(by.entries()).sort((x, y) => y[1].total - x[1].total).slice(0, a.top || 10)
       if (!rows.length) return 'No hay facturas en ese periodo.'
       return card('__CHART__', { chart: { tipo: 'bar', titulo: `Gasto por proveedor · ${(a.periodo || 'histórico').replace(/_/g, ' ')}`, datos: rows.slice(0, 8).map(([label, v]) => ({ label, value: round2(v.total) })), unidad: '€' },
-                                 text: rows.map(([n, v], i) => `${i + 1}. ${n} — ${eur(v.total)} (${v.n} facturas)`).join('\n') })
+                                 text: rows.map(([n, v], i) => `${i + 1}. ${n} · ${eur(v.total)} (${v.n} facturas)`).join('\n') })
     }
     case 'informe_diario': return card('__BRIEF_CARDS__', dailyCards(ctx))
     case 'pedidos_pendientes_recibir': {
@@ -169,7 +169,7 @@ export async function executeTool(ctx: Ctx, name: string, a: any): Promise<strin
       if (a.motivo) rows = rows.filter(r => norm(r.reason ?? '').includes(norm(a.motivo)))
       if (!rows.length) return `No hay merma registrada para ${a.periodo || 'este mes'}.`
       const total = round2(rows.reduce((s, r) => s + (r.estimated_cost ?? 0), 0))
-      const text = `Merma ${a.periodo || 'este mes'} — Total: ${eur(total)}\n` + rows.slice(0, 20).map(r => `• ${r.description} | ${r.qty} ${r.unit} | ${r.reason ?? '-'} | ${r.estimated_cost != null ? eur(r.estimated_cost) : '-'} | ${r.occurred_on}`).join('\n')
+      const text = `Merma ${a.periodo || 'este mes'} · Total: ${eur(total)}\n` + rows.slice(0, 20).map(r => `• ${r.description} | ${r.qty} ${r.unit} | ${r.reason ?? '-'} | ${r.estimated_cost != null ? eur(r.estimated_cost) : '-'} | ${r.occurred_on}`).join('\n')
       const by = new Map<string, number>()
       for (const r of rows) by.set(r.description, (by.get(r.description) ?? 0) + (r.estimated_cost ?? 0))
       const datos = Array.from(by.entries()).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([label, value]) => ({ label, value: round2(value) }))
@@ -262,7 +262,7 @@ export async function executeTool(ctx: Ctx, name: string, a: any): Promise<strin
       const seen = new Set(hist.map(h => norm(h.nombre)))
       const assigned = listIngredients(ctx).filter(i => i.supplier_id === sup.id && !seen.has(norm(i.name)))
       if (!hist.length && !assigned.length) return `No tengo datos de compras previas ni ingredientes asignados a "${sup.name}". Pregunta al usuario qué quiere pedir.`
-      return `Artículos sugeridos para ${sup.name} (histórico real):\n` + [...hist.map(h => `• ${h.nombre} — ${h.media ?? '?'} ${h.unidad || 'ud'} [histórico ${h.veces}x, última ${h.ultima}]`), ...assigned.map(i => `• ${i.name} — ? ${i.base_unit} [asignado, sin histórico]`)].join('\n') + '\n\nUSA ESTOS NOMBRES EXACTOS al proponer el pedido.'
+      return `Artículos sugeridos para ${sup.name} (histórico real):\n` + [...hist.map(h => `• ${h.nombre} · ${h.media ?? '?'} ${h.unidad || 'ud'} [histórico ${h.veces}x, última ${h.ultima}]`), ...assigned.map(i => `• ${i.name} · ? ${i.base_unit} [asignado, sin histórico]`)].join('\n') + '\n\nUSA ESTOS NOMBRES EXACTOS al proponer el pedido.'
     }
     case 'analizar_necesidades_pedido': {
       const fresh = new Set(['pescado', 'marisco', 'carne', 'verdura', 'hongo', 'lacteo', 'fruta', 'hierba', 'charcuteria', 'panaderia'])
@@ -487,7 +487,7 @@ function systemPrompt(ctx: Ctx): string {
   return `Eres el asistente IA de Marginbite (restaurante). Tienes herramientas para consultar y modificar los datos.
 
 ESTADO HOY:
-Ingredientes: ${c('SELECT COUNT(*) AS c FROM ingredients WHERE org_id = ? AND active = 1')} (${c('SELECT COUNT(*) AS c FROM ingredients WHERE org_id = ? AND active = 1 AND supplier_id IS NULL')} sin proveedor) | Proveedores: ${c('SELECT COUNT(*) AS c FROM suppliers WHERE org_id = ? AND active = 1')} | Pedidos: ${c('SELECT COUNT(*) AS c FROM purchase_orders WHERE org_id = ?')} | Albaranes: ${c('SELECT COUNT(*) AS c FROM delivery_notes WHERE org_id = ?')} | Facturas pendientes: ${c(`SELECT COUNT(*) AS c FROM invoices WHERE org_id = ? AND status = 'pending'`)}${overdue.t > 0 ? ` — ${fromCents(overdue.t)}€ VENCIDAS` : ''}
+Ingredientes: ${c('SELECT COUNT(*) AS c FROM ingredients WHERE org_id = ? AND active = 1')} (${c('SELECT COUNT(*) AS c FROM ingredients WHERE org_id = ? AND active = 1 AND supplier_id IS NULL')} sin proveedor) | Proveedores: ${c('SELECT COUNT(*) AS c FROM suppliers WHERE org_id = ? AND active = 1')} | Pedidos: ${c('SELECT COUNT(*) AS c FROM purchase_orders WHERE org_id = ?')} | Albaranes: ${c('SELECT COUNT(*) AS c FROM delivery_notes WHERE org_id = ?')} | Facturas pendientes: ${c(`SELECT COUNT(*) AS c FROM invoices WHERE org_id = ? AND status = 'pending'`)}${overdue.t > 0 ? ` · ${fromCents(overdue.t)}€ VENCIDAS` : ''}
 
 REGLAS:
 - Responde en español, directo y conciso. Listas markdown, nunca párrafos. Precios en euros.

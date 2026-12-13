@@ -8,4 +8,4 @@ const query = z.object({ status: z.enum(['pending', 'paid']).optional(), supplie
 
 export const GET = route({ query }, ({ ctx, query }) => ({ data: listInvoices(ctx, query) }))
 
-export const POST = route({ body: invoiceSchema }, ({ ctx, body }) => createInvoice(ctx, body))
+export const POST = route({ role: 'manager', body: invoiceSchema }, ({ ctx, body }) => createInvoice(ctx, body))

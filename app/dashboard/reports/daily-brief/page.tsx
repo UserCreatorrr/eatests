@@ -37,7 +37,7 @@ export default function DailyBriefPage() {
       {loading || !b ? <Loading /> : (
         <>
           {b.data_quality === 'PARCIAL' && (
-            <Note tone="warn"><strong>DATOS PARCIALES</strong> · faltan {b.missing.length} fuente{b.missing.length !== 1 ? 's' : ''}; algunos KPIs aparecen como —.
+            <Note tone="warn"><strong>DATOS PARCIALES</strong> · faltan {b.missing.length} fuente{b.missing.length !== 1 ? 's' : ''}; algunos KPIs aparecen como -.
               <ul style={{ margin: '6px 0 0', paddingLeft: 16 }}>{b.missing.map((m: any, i: number) => <li key={i}><strong>{m.dato}</strong>: {m.detalle} · <Link href={m.link} style={{ color: tk.clay }}>cargar →</Link></li>)}</ul>
             </Note>
           )}
@@ -50,7 +50,7 @@ export default function DailyBriefPage() {
             <Kpi label="Ventas · ayer" value={eur(b.kpis.ventas.ayer)} sub={`hoy previsto ${eur(b.kpis.ventas.hoy_forecast)}`} href="/dashboard/labor/turnos" />
             <Kpi label="Food cost · 7 días" value={pct(b.kpis.food_cost.pct, 0)} sub={`${eur(b.kpis.food_cost.gasto_7d)} compras / ${eur(b.kpis.food_cost.ventas_7d)} ventas`} tone={b.kpis.food_cost.pct > 33 ? 'crit' : undefined} href="/dashboard/compras/facturas" />
             <Kpi label="Labor cost · ayer" value={pct(b.kpis.labor.pct, 1)} sub={`${eur(b.kpis.labor.coste)} · ${num(b.kpis.labor.horas_plan, 1)} h plan`} tone={b.kpis.labor.pct > 30 ? 'crit' : b.kpis.labor.pct > 25 ? 'warn' : undefined} href="/dashboard/labor" />
-            <Kpi label="Productividad" value={b.kpis.productivity.splh != null ? `${eur(b.kpis.productivity.splh)}/h` : '—'} sub={b.kpis.productivity.coste_ineficiencia != null ? `ineficiencia ${eur(b.kpis.productivity.coste_ineficiencia)}` : 'SPLH'} href="/dashboard/productivity" />
+            <Kpi label="Productividad" value={b.kpis.productivity.splh != null ? `${eur(b.kpis.productivity.splh)}/h` : '-'} sub={b.kpis.productivity.coste_ineficiencia != null ? `ineficiencia ${eur(b.kpis.productivity.coste_ineficiencia)}` : 'SPLH'} href="/dashboard/productivity" />
             <Kpi label="Merma · ayer" value={eur(b.kpis.merma.total)} sub={b.kpis.merma.eventos ? `${b.kpis.merma.eventos} eventos · ${b.kpis.merma.top.slice(0, 2).map((t: any) => t.description).join(', ')}` : 'sin registros'} tone={b.kpis.merma.total > 50 ? 'warn' : undefined} href="/dashboard/merma" />
             <Kpi label="Caja · pagos" value={b.kpis.cash.vencidas.n > 0 ? `${b.kpis.cash.vencidas.n} vencidas` : 'OK'} sub={b.kpis.cash.vencidas.n > 0 ? `${eur(b.kpis.cash.vencidas.total)} · ${b.kpis.cash.proximas_7d.n} vencen en 7d` : `${b.kpis.cash.proximas_7d.n} vencen en 7 días (${eur(b.kpis.cash.proximas_7d.total)})`} tone={b.kpis.cash.vencidas.n > 0 ? 'crit' : undefined} href="/dashboard/compras/facturas" />
           </div>

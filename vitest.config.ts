@@ -6,5 +6,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // Los tests de registro dan por hecho el alta abierta; los de invitación la cierran.
+    env: { OPEN_REGISTRATION: 'true' },
   },
 })

@@ -3,5 +3,5 @@ import { removeSalesDoc, salesDocSchema, updateSalesDoc } from '@/server/service
 
 export const dynamic = 'force-dynamic'
 
-export const PATCH = route({ body: salesDocSchema.partial() }, ({ ctx, params, body }) => updateSalesDoc(ctx, Number(params.id), body))
-export const DELETE = route({}, ({ ctx, params }) => { removeSalesDoc(ctx, Number(params.id)); return { ok: true } })
+export const PATCH = route({ role: 'manager', body: salesDocSchema.partial() }, ({ ctx, params, body }) => updateSalesDoc(ctx, Number(params.id), body))
+export const DELETE = route({ role: 'owner' }, ({ ctx, params }) => { removeSalesDoc(ctx, Number(params.id)); return { ok: true } })

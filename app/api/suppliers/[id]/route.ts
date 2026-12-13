@@ -22,6 +22,6 @@ export const GET = route({}, ({ ctx, params }) => {
                      pending_cents: invoices.filter(v => v.status === 'pending').reduce((s, v) => s + v.total_cents, 0) } }
 })
 
-export const PATCH = route({ body: supplierSchema.partial() }, ({ ctx, params, body }) => updateSupplier(ctx, Number(params.id), body))
+export const PATCH = route({ role: 'manager', body: supplierSchema.partial() }, ({ ctx, params, body }) => updateSupplier(ctx, Number(params.id), body))
 
-export const DELETE = route({}, ({ ctx, params }) => { deactivateSupplier(ctx, Number(params.id)); return { ok: true } })
+export const DELETE = route({ role: 'owner' }, ({ ctx, params }) => { deactivateSupplier(ctx, Number(params.id)); return { ok: true } })

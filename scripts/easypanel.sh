@@ -18,6 +18,8 @@ SERVICE="${EASYPANEL_SERVICE:-marginbites}"
 TOKEN_FILE="${EASYPANEL_TOKEN_FILE:-$HOME/.easypanel-marginbite.token}"
 [ -f "$TOKEN_FILE" ] || { echo "Falta el token en $TOKEN_FILE" >&2; exit 1; }
 TOKEN=$(tr -d '\r\n' < "$TOKEN_FILE")
+# En Windows "python" suele ser el atajo de la tienda: se usa el lanzador "py" si existe.
+if command -v py >/dev/null 2>&1; then python() { py "$@"; }; fi
 
 enc() { python -c "import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))" "$1"; }
 query() { curl -sf -m 30 -H "Authorization: Bearer $TOKEN" "$PANEL/api/trpc/$1?input=$(enc "$2")"; }

@@ -16,7 +16,7 @@ const schema = z.object({
 })
 
 // Precio registrado a mano (sin documento).
-export const POST = route({ body: schema }, ({ ctx, params, body }) => {
+export const POST = route({ role: 'manager', body: schema }, ({ ctx, params, body }) => {
   const on = body.observedOn ? parseDate(body.observedOn) : today()
   if (!on) throw new ValidationError('Fecha no válida')
   return recordPrice(ctx, { ingredientId: Number(params.id), supplierId: body.supplierId, unitPrice: body.unitPrice, observedOn: on, sourceType: 'manual', applyToIngredient: body.apply !== false })

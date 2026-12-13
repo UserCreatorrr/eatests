@@ -64,7 +64,7 @@ const CONF_BADGE: Record<'alta' | 'media' | 'baja', { bg: string; color: string;
   baja:  { bg: tk.terraSoft, color: tk.terra,     border: tk.terra,     label: 'BAJA' },
 }
 
-// Editorial icons (1.5px stroke, no fill) — mismo peso que el texto
+// Editorial icons (1.5px stroke, no fill) · mismo peso que el texto
 function IconCamera() {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={tk.iron} strokeWidth="1.5"><path d="M3 9h2l2-4h10l2 4h2a2 2 0 012 2v8a2 2 0 01-2 2H3a2 2 0 01-2-2v-8a2 2 0 012-2z"/><circle cx="12" cy="13" r="4"/></svg>
 }
@@ -226,7 +226,7 @@ export default function OnboardingPage() {
   }
 
   // ──────────────────────────────────────────────────────────
-  // Page chrome — editorial operational
+  // Page chrome · editorial operational
   // ──────────────────────────────────────────────────────────
   const stepNames = ['Carta', 'Facturas', 'Cruce IA', 'Validar', 'Listo']
 
@@ -303,7 +303,7 @@ export default function OnboardingPage() {
             }}>{error}</div>
           )}
 
-          {/* ────────── PASO 1 — CARTA ────────── */}
+          {/* ────────── PASO 1 · CARTA ────────── */}
           {paso === 1 && (
             <div style={{ background: tk.paper, border: `1.5px solid ${tk.iron}`, padding: 32 }}>
               <h2 style={{ fontFamily: ff.display, fontWeight: 600, fontSize: 22, margin: '0 0 6px', color: tk.iron }}>
@@ -363,7 +363,7 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {/* ────────── PASO 2 — FACTURAS ────────── */}
+          {/* ────────── PASO 2 · FACTURAS ────────── */}
           {paso === 2 && (
             <div style={{ background: tk.paper, border: `1.5px solid ${tk.iron}`, padding: 32 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
@@ -389,7 +389,7 @@ export default function OnboardingPage() {
                       borderBottom: i < platos.length - 1 ? `1px solid ${tk.iron20}` : 'none',
                     }}>
                       <span style={{ color: tk.iron }}>{p.nombre}</span>
-                      <span style={{ color: tk.iron60, fontVariantNumeric: 'tabular-nums' as const }}>{p.precio_venta ? fmt(p.precio_venta) : '—'}</span>
+                      <span style={{ color: tk.iron60, fontVariantNumeric: 'tabular-nums' as const }}>{p.precio_venta ? fmt(p.precio_venta) : '-'}</span>
                     </div>
                   ))}
                 </div>
@@ -440,7 +440,7 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {/* ────────── PASO 3 — RESUMEN PREVIO ────────── */}
+          {/* ────────── PASO 3 · RESUMEN PREVIO ────────── */}
           {paso === 3 && (
             <div style={{ background: tk.paper, border: `1.5px solid ${tk.iron}`, padding: 32 }}>
               <h2 style={{ fontFamily: ff.display, fontWeight: 600, fontSize: 22, margin: '0 0 4px', color: tk.iron }}>
@@ -476,7 +476,7 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {/* ────────── PASO 4 — VALIDAR ────────── */}
+          {/* ────────── PASO 4 · VALIDAR ────────── */}
           {paso === 4 && (
             <div>
               <div style={{ background: tk.paper, border: `1.5px solid ${tk.iron}`, padding: '18px 22px', marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -574,7 +574,7 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {/* ────────── PASO 5 — LISTO ────────── */}
+          {/* ────────── PASO 5 · LISTO ────────── */}
           {paso === 5 && resumen && (
             <div style={{ background: tk.paper, border: `1.5px solid ${tk.iron}`, padding: 40, textAlign: 'center' }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}><IconCheck /></div>

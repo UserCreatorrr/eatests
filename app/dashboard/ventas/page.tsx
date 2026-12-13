@@ -21,7 +21,7 @@ export default function VentasPage() {
       <Panel title="Últimas facturas de venta">
         {invoices.length === 0 ? <Empty>Sin facturas de venta.</Empty> : (
           <Table head={['Nº', 'Cliente', 'Fecha', 'Total', 'Cobro']} right={[3]}>
-            {invoices.slice(0, 10).map(f => <Tr key={f.id}><Td>{f.number || '—'}</Td><Td>{f.customer_name || '—'}</Td><Td>{fecha(f.doc_date)}</Td><Td right>{eur(f.total)}</Td><Td><Badge tone={f.paid ? 'ok' : 'warn'}>{f.paid ? 'Cobrada' : 'Pendiente'}</Badge></Td></Tr>)}
+            {invoices.slice(0, 10).map(f => <Tr key={f.id}><Td>{f.number || '-'}</Td><Td>{f.customer_name || '-'}</Td><Td>{fecha(f.doc_date)}</Td><Td right>{eur(f.total)}</Td><Td><Badge tone={f.paid ? 'ok' : 'warn'}>{f.paid ? 'Cobrada' : 'Pendiente'}</Badge></Td></Tr>)}
           </Table>
         )}
       </Panel>

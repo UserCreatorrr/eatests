@@ -98,7 +98,7 @@ export default function CRUDPage({ title, eyebrow, subtitle, endpoint, query, fi
                 <Field label={f.label + (f.required ? ' *' : '')} hint={f.hint}>
                   {f.type === 'select' ? (
                     <Select value={form[f.key] ?? ''} onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}>
-                      <option value="">—</option>
+                      <option value="">-</option>
                       {(f.options ?? []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </Select>
                   ) : f.type === 'checkbox' ? (

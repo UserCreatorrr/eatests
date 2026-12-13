@@ -1,0 +1,4 @@
+Fecha;Empleado;Entrada;Salida;Descanso;Puesto
+01/12/2026;Ana López;09:00;17:00;30;Cocinera
+01/12/2026;Luis Pérez;12:00;16:00;0;Ayudante
+mal;Ana López;09:00;17:00;0;

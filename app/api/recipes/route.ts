@@ -17,4 +17,4 @@ export const GET = route({ query }, ({ ctx, query }) => {
   }
 })
 
-export const POST = route({ body: recipeSchema }, ({ ctx, body }) => createRecipe(ctx, body))
+export const POST = route({ role: 'manager', body: recipeSchema }, ({ ctx, body }) => createRecipe(ctx, body))

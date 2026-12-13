@@ -72,13 +72,13 @@ export default function SangradoPage() {
             {visible.map(r => (
               <Tr key={r.id}>
                 <Td><button onClick={() => openCalc(r)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: ff.display, fontWeight: 600, fontSize: 13, color: r.active ? tk.iron : tk.iron40, textAlign: 'left', borderBottom: `1.5px solid ${tk.apple}` }}>{r.name}</button>{!r.active && <Badge> inactiva</Badge>}</Td>
-                <Td style={{ color: tk.iron60 }}>{r.category || '—'}</Td>
+                <Td style={{ color: tk.iron60 }}>{r.category || '-'}</Td>
                 <Td>{r.kind === 'preparation' ? <Badge tone="info">Elaboración</Badge> : <Badge>Plato</Badge>}</Td>
                 <Td right>{r.kind === 'preparation' ? (r.yield_qty ? `${r.yield_qty} ${r.yield_unit}` : <span style={{ color: tk.clay }}>sin definir</span>) : r.portions}</Td>
                 <Td right>{eur(r.total)}{r.incomplete > 0 && <span title={`${r.incomplete} línea(s) sin coste`} style={{ color: tk.clay, marginLeft: 4 }}>⚠</span>}{r.cycle && <span title="Referencia circular" style={{ color: tk.terra, marginLeft: 4 }}>↻</span>}</Td>
-                <Td right>{r.kind === 'preparation' ? (r.per_yield_unit != null ? `${eur(r.per_yield_unit)}/${r.yield_unit}` : '—') : eur(r.per_portion)}</Td>
-                <Td right>{r.kind === 'dish' ? eur(r.sale_price) : '—'}</Td>
-                <Td right>{r.kind === 'dish' && r.food_cost_pct != null ? <Badge tone={fcTone(r.food_cost_pct)}>{pct(r.food_cost_pct)}</Badge> : <span style={{ color: tk.iron40 }}>—</span>}</Td>
+                <Td right>{r.kind === 'preparation' ? (r.per_yield_unit != null ? `${eur(r.per_yield_unit)}/${r.yield_unit}` : '-') : eur(r.per_portion)}</Td>
+                <Td right>{r.kind === 'dish' ? eur(r.sale_price) : '-'}</Td>
+                <Td right>{r.kind === 'dish' && r.food_cost_pct != null ? <Badge tone={fcTone(r.food_cost_pct)}>{pct(r.food_cost_pct)}</Badge> : <span style={{ color: tk.iron40 }}>-</span>}</Td>
                 <Td right><div style={{ display: 'inline-flex', gap: 6 }}><Btn small onClick={() => openCalc(r)}>ESCANDALLO</Btn><Btn small kind="danger" onClick={() => remove(r)}>×</Btn></div></Td>
               </Tr>
             ))}

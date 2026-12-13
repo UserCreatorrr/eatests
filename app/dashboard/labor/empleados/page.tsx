@@ -16,10 +16,10 @@ export default function EmpleadosPage() {
     { key: 'active', label: 'Activo', type: 'checkbox' },
   ]
   const columns: ColDef[] = [
-    { label: 'Nombre', render: r => <span style={{ fontFamily: 'Chillax, sans-serif', fontWeight: 600, fontSize: 13 }}>{r.name}</span> }, { label: 'Código', render: r => r.code || '—' },
-    { label: 'Rol', render: r => r.role || '—' }, { label: 'Contrato', render: r => r.contract_type || '—' },
-    { label: '€/h', render: r => r.hourly_cost != null ? eur(r.hourly_cost) : '—', right: true }, { label: 'h/sem', render: r => r.contract_hours_week != null ? `${r.contract_hours_week} h` : '—', right: true },
-    { label: 'Centro', render: r => locations.find(l => l.id === r.location_id)?.name || '—' }, { label: 'Estado', render: r => <Badge tone={r.active ? 'ok' : 'neutral'}>{r.active ? 'Activo' : 'Baja'}</Badge> },
+    { label: 'Nombre', render: r => <span style={{ fontFamily: 'Chillax, sans-serif', fontWeight: 600, fontSize: 13 }}>{r.name}</span> }, { label: 'Código', render: r => r.code || '-' },
+    { label: 'Rol', render: r => r.role || '-' }, { label: 'Contrato', render: r => r.contract_type || '-' },
+    { label: '€/h', render: r => r.hourly_cost != null ? eur(r.hourly_cost) : '-', right: true }, { label: 'h/sem', render: r => r.contract_hours_week != null ? `${r.contract_hours_week} h` : '-', right: true },
+    { label: 'Centro', render: r => locations.find(l => l.id === r.location_id)?.name || '-' }, { label: 'Estado', render: r => <Badge tone={r.active ? 'ok' : 'neutral'}>{r.active ? 'Activo' : 'Baja'}</Badge> },
   ]
   return (
     <CRUDPage title="Empleados" eyebrow="Labor cost" endpoint="/api/labor/employees" query="all=1" fields={fields} columns={columns} singular="empleado" canDelete={false}

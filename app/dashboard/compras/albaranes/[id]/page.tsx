@@ -114,10 +114,10 @@ export default function AlbaranDetallePage() {
                   <Tr key={l.id}>
                     <Td>{l.description}</Td>
                     <Td>{l.ingredient_id ? <Link href={`/dashboard/ingredientes/${l.ingredient_id}`} style={{ color: tk.appleDeep, textDecoration: 'none' }}>{l.ingredient_name}</Link> : <span style={{ color: tk.clay }}>sin mapear</span>}</Td>
-                    <Td right>{l.qty != null ? `${num(l.qty)} ${l.unit ?? ''}` : '—'}</Td>
+                    <Td right>{l.qty != null ? `${num(l.qty)} ${l.unit ?? ''}` : '-'}</Td>
                     <Td right>{eur(l.unit_price)}</Td>
-                    <Td style={{ color: tk.iron60 }}>{l.vat_rate != null ? `${l.vat_rate}%` : '—'}</Td>
-                    <Td right style={{ fontWeight: 600 }}>{l.line_total_cents != null ? eur(l.line_total_cents / 100) : '—'}</Td>
+                    <Td style={{ color: tk.iron60 }}>{l.vat_rate != null ? `${l.vat_rate}%` : '-'}</Td>
+                    <Td right style={{ fontWeight: 600 }}>{l.line_total_cents != null ? eur(l.line_total_cents / 100) : '-'}</Td>
                     <Td right><Delta pct={l.previous_unit_price && l.unit_price ? Math.round(((l.unit_price - l.previous_unit_price) / l.previous_unit_price) * 1000) / 10 : null} /></Td>
                     <Td right>{editable && <div style={{ display: 'inline-flex', gap: 4 }}><Btn small kind="ghost" onClick={() => startEdit(l)} disabled={busy}>EDITAR</Btn><Btn small kind="danger" onClick={() => removeLine(l.id)} disabled={busy}>×</Btn></div>}</Td>
                   </Tr>
@@ -128,12 +128,12 @@ export default function AlbaranDetallePage() {
           {editable && (
             <Panel title={editing ? 'Editar línea' : 'Añadir línea'}>
               <div style={{ padding: 16, display: 'grid', gridTemplateColumns: '1.6fr 1.4fr 0.7fr 0.7fr 0.8fr 0.7fr 0.8fr auto', gap: 8, alignItems: 'end' }}>
-                <Field label="Ingrediente"><Select value={line.ingredientId} onChange={e => pickIng(e.target.value)}><option value="">— sin mapear —</option>{ings.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</Select></Field>
+                <Field label="Ingrediente"><Select value={line.ingredientId} onChange={e => pickIng(e.target.value)}><option value="">- sin mapear -</option>{ings.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</Select></Field>
                 <Field label="Descripción"><Input value={line.description} onChange={e => setLine(l => ({ ...l, description: e.target.value }))} /></Field>
                 <Field label="Cant."><Input type="number" step="any" min={0} value={line.qty} onChange={e => setLine(l => ({ ...l, qty: e.target.value }))} /></Field>
                 <Field label="Ud."><Select value={line.unit} onChange={e => setLine(l => ({ ...l, unit: e.target.value }))}>{(line.ingredientId ? unitsCompatibleWith(ings.find(x => String(x.id) === line.ingredientId)?.base_unit) : UNIT_OPTIONS).map(u => <option key={u.value} value={u.value}>{u.value}</option>)}</Select></Field>
                 <Field label="€/ud"><Input type="number" step="0.0001" min={0} value={line.unitPrice} onChange={e => setLine(l => ({ ...l, unitPrice: e.target.value }))} /></Field>
-                <Field label="IVA"><Select value={line.vatRate} onChange={e => setLine(l => ({ ...l, vatRate: e.target.value }))}><option value="">—</option>{IVA_OPTIONS.map(v => <option key={v} value={v}>{v}%</option>)}</Select></Field>
+                <Field label="IVA"><Select value={line.vatRate} onChange={e => setLine(l => ({ ...l, vatRate: e.target.value }))}><option value="">-</option>{IVA_OPTIONS.map(v => <option key={v} value={v}>{v}%</option>)}</Select></Field>
                 <Field label="Total línea" hint={lineTotalPreview != null && line.lineTotal === '' ? `≈ ${eur(lineTotalPreview)}` : undefined}><Input type="number" step="0.01" min={0} value={line.lineTotal} onChange={e => setLine(l => ({ ...l, lineTotal: e.target.value }))} placeholder={lineTotalPreview != null ? String(lineTotalPreview) : ''} /></Field>
                 <div style={{ display: 'flex', gap: 6 }}>{editing ? <><Btn onClick={saveLine} disabled={busy}>GUARDAR</Btn><Btn kind="ghost" onClick={() => { setEditing(null); setLine({ ...EMPTY_LINE }) }}>✕</Btn></> : <Btn onClick={addLine} disabled={busy || !line.description && !line.ingredientId}>+</Btn>}</div>
               </div>
@@ -143,7 +143,7 @@ export default function AlbaranDetallePage() {
             <Panel title="Impacto de la validación">
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0 }}>
                 <Table head={['Precio registrado', 'Anterior', 'Nuevo']} right={[1, 2]}>{d.impact.prices.map((p: any, i: number) => <Tr key={i}><Td>{p.name}</Td><Td right>{eur(p.previous_price)}</Td><Td right style={{ fontWeight: 600 }}>{eur(p.unit_price)}</Td></Tr>)}</Table>
-                <Table head={['Entrada de stock', 'Cantidad', 'Almacén']} right={[1]}>{d.impact.movements.map((m: any, i: number) => <Tr key={i}><Td>{m.name}</Td><Td right>+{num(m.qty)} {m.base_unit}</Td><Td style={{ color: tk.iron60 }}>{m.warehouse_id ?? '—'}</Td></Tr>)}</Table>
+                <Table head={['Entrada de stock', 'Cantidad', 'Almacén']} right={[1]}>{d.impact.movements.map((m: any, i: number) => <Tr key={i}><Td>{m.name}</Td><Td right>+{num(m.qty)} {m.base_unit}</Td><Td style={{ color: tk.iron60 }}>{m.warehouse_id ?? '-'}</Td></Tr>)}</Table>
               </div>
             </Panel>
           )}

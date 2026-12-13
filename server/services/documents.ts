@@ -146,6 +146,7 @@ export interface CommitResult {
 export function storeImage(ctx: Ctx, dataUrl: string): number {
   const m = /^data:([\w/+.-]+);base64,([\s\S]+)$/.exec(dataUrl)
   if (!m) throw new ValidationError('La imagen debe ser un data URL en base64')
+  if (!/^image\/[\w.+-]+$/.test(m[1]) && m[1] !== 'application/pdf') throw new ValidationError('Solo se aceptan imágenes o PDF')
   const bytes = Math.floor((m[2].length * 3) / 4)
   if (bytes > 8_000_000) throw new ValidationError('La imagen supera los 8 MB')
   const r = ctx.db.prepare('INSERT INTO document_images (org_id, mime, data, bytes) VALUES (?, ?, ?, ?)').run(ctx.orgId, m[1], dataUrl, bytes)

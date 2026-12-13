@@ -80,9 +80,9 @@ export function dailyBrief(ctx: Ctx, q: z.infer<typeof briefQuerySchema> = {}) {
     prioridades: Array.from(new Set(prioridades)).slice(0, 3),
   }
 
-  const existing = ctx.db.prepare('SELECT id FROM report_briefs WHERE org_id = ? AND scope = ? AND brief_date = ? AND location_id IS ?').get(o, scope, date, locationId) as { id: number } | undefined
-  if (existing) ctx.db.prepare('UPDATE report_briefs SET payload_json = ?, data_quality = ?, created_at = ? WHERE id = ?').run(JSON.stringify(payload), data_quality, nowIso(), existing.id)
-  else ctx.db.prepare('INSERT INTO report_briefs (org_id, scope, location_id, brief_date, payload_json, data_quality) VALUES (?, ?, ?, ?, ?, ?)').run(o, scope, locationId, date, JSON.stringify(payload), data_quality)
+  ctx.db.prepare(`INSERT INTO report_briefs (org_id, scope, location_id, brief_date, payload_json, data_quality) VALUES (?, ?, ?, ?, ?, ?)
+                  ON CONFLICT(org_id, scope, IFNULL(location_id, 0), brief_date) DO UPDATE SET payload_json = excluded.payload_json, data_quality = excluded.data_quality, created_at = excluded.created_at`)
+    .run(o, scope, locationId, date, JSON.stringify(payload), data_quality)
   return payload
 }
 

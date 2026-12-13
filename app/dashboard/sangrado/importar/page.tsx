@@ -8,16 +8,8 @@ import { tk, ff } from '@/lib/design'
 import { eur } from '@/lib/format'
 import { Btn, Input, Note, Page, Panel, Select, Table, Td, Tr } from '@/components/ui'
 
-function loadXLSX(): Promise<any> {
-  return new Promise((resolve, reject) => {
-    if ((window as any).XLSX) return resolve((window as any).XLSX)
-    const s = document.createElement('script')
-    s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'
-    s.onload = () => (window as any).XLSX ? resolve((window as any).XLSX) : reject(new Error('No se pudo cargar el lector de Excel'))
-    s.onerror = () => reject(new Error('No se pudo cargar el lector de Excel'))
-    document.head.appendChild(s)
-  })
-}
+// Lector de Excel desde el propio paquete (la CSP no permite scripts de fuera).
+async function loadXLSX(): Promise<any> { return await import('xlsx') }
 const F: Record<string, number> = { kg: 1, g: 0.001, mg: 0.000001, l: 1, cl: 0.01, ml: 0.001, ud: 1, docena: 12 }
 const lineCost = (l: any) => { const q = l.grossQty ?? l.netQty; if (q == null || l.effectiveCost == null) return null; const u = (l.unit ?? '').toLowerCase(), b = (l.ingredientUnit ?? u).toLowerCase(); const f = F[u] != null && F[b] != null ? F[u] / F[b] : 1; return q * f * l.effectiveCost }
 
@@ -99,17 +91,17 @@ export default function ImportarRecetasPage() {
               return (
                 <Tr key={li}>
                   <Td style={{ opacity: l.action === 'skip' ? 0.4 : 1 }}>{l.name}{l.note && <div style={{ color: tk.iron40, fontSize: 10 }}>{l.note}</div>}</Td>
-                  <Td right>{l.grossQty ?? l.netQty ?? '—'}</Td><Td style={{ color: l.unitRecognized ? tk.iron : tk.terra }}>{l.unit || '—'}</Td><Td right>{l.wastePct != null ? `${l.wastePct}%` : '—'}</Td>
+                  <Td right>{l.grossQty ?? l.netQty ?? '-'}</Td><Td style={{ color: l.unitRecognized ? tk.iron : tk.terra }}>{l.unit || '-'}</Td><Td right>{l.wastePct != null ? `${l.wastePct}%` : '-'}</Td>
                   <Td style={{ minWidth: 240 }}>
                     <Select value={l.action === 'create' ? '__create__' : l.action === 'skip' ? '__skip__' : String(l.ingredientId ?? '')} onChange={e => setTarget(ri, li, e.target.value)} style={{ padding: '5px 8px', fontSize: 11, borderColor: l.match === 'partial' ? tk.clay : tk.iron20 }}>
-                      <option value="__create__">+ Crear «{l.name}» como ingrediente nuevo</option><option value="__skip__">— No importar esta línea</option>
+                      <option value="__create__">+ Crear «{l.name}» como ingrediente nuevo</option><option value="__skip__">- No importar esta línea</option>
                       {ings.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
                     </Select>
                     {l.match === 'partial' && l.action === 'link' && <div style={{ color: tk.clay, fontSize: 10, marginTop: 3 }}>Coincidencia aproximada: confirma que es el ingrediente correcto</div>}
                     {l.hint && l.action !== 'skip' && <div style={{ color: tk.terra, fontSize: 10, marginTop: 3 }}>⚠ {l.hint}</div>}
                   </Td>
-                  <Td right><Input type="number" step="0.0001" placeholder="—" value={l.effectiveCost ?? ''} onChange={e => editL(ri, li, { effectiveCost: e.target.value === '' ? null : Number(e.target.value) })} style={{ width: 84, textAlign: 'right', padding: '4px 6px' }} /></Td>
-                  <Td right style={{ fontWeight: 600 }}>{c != null ? eur(c) : '—'}</Td>
+                  <Td right><Input type="number" step="0.0001" placeholder="-" value={l.effectiveCost ?? ''} onChange={e => editL(ri, li, { effectiveCost: e.target.value === '' ? null : Number(e.target.value) })} style={{ width: 84, textAlign: 'right', padding: '4px 6px' }} /></Td>
+                  <Td right style={{ fontWeight: 600 }}>{c != null ? eur(c) : '-'}</Td>
                 </Tr>
               )
             })}

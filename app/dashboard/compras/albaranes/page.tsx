@@ -63,7 +63,7 @@ export default function AlbaranesPage() {
       </Panel>
       {modal && (
         <Modal title="Nuevo albarán" onClose={() => setModal(false)} width={480}>
-          <Field label="Proveedor *"><Select value={form.supplierId} onChange={e => setForm(f => ({ ...f, supplierId: e.target.value }))} autoFocus><option value="">— elegir —</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
+          <Field label="Proveedor *"><Select value={form.supplierId} onChange={e => setForm(f => ({ ...f, supplierId: e.target.value }))} autoFocus><option value="">- elegir -</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
             <Field label="Nº albarán" hint="Vacío = automático"><Input value={form.number} onChange={e => setForm(f => ({ ...f, number: e.target.value }))} /></Field>
             <Field label="Fecha de entrega"><Input type="date" value={form.deliveryDate} onChange={e => setForm(f => ({ ...f, deliveryDate: e.target.value }))} /></Field>

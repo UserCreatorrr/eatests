@@ -133,8 +133,8 @@ export default function FoodCostCalculator({ recipeId, onOpenPreparation, onSave
                 <td style={td}>{l.unit}</td>
                 <td style={{ ...td, whiteSpace: 'nowrap' }}><input type="number" min={0} max={95} step="0.1" defaultValue={l.waste_pct || 0} onBlur={e => { if (Number(e.target.value || 0) !== (l.waste_pct || 0)) setWaste(l.id, e.target.value) }} style={{ width: 52, fontFamily: ff.mono, fontSize: 11, padding: '3px 5px', border: `1px solid ${tk.iron20}`, background: '#fff' }} /><span style={{ marginLeft: 3, opacity: 0.45 }}>%</span></td>
                 <td style={{ ...td, opacity: l.waste_pct > 0 ? 1 : 0.35 }}>{num(c?.grossQty ?? l.qty)}</td>
-                <td style={td}>{c && c.unitCost > 0 ? `${eur(c.unitCost)}/${l.unit}` : '—'}{c?.priceDate && <span style={{ display: 'block', fontFamily: ff.mono, fontSize: 9.5, color: tk.iron60, marginTop: 2 }}>precio del {fecha(c.priceDate)}</span>}</td>
-                <td style={{ ...td, fontWeight: 700 }}>{c && c.cost > 0 ? eur(c.cost) : '—'}</td>
+                <td style={td}>{c && c.unitCost > 0 ? `${eur(c.unitCost)}/${l.unit}` : '-'}{c?.priceDate && <span style={{ display: 'block', fontFamily: ff.mono, fontSize: 9.5, color: tk.iron60, marginTop: 2 }}>precio del {fecha(c.priceDate)}</span>}</td>
+                <td style={{ ...td, fontWeight: 700 }}>{c && c.cost > 0 ? eur(c.cost) : '-'}</td>
                 <td style={td}><button onClick={() => removeLine(l.id)} disabled={busy} style={{ background: tk.terraSoft, border: 'none', padding: '3px 8px', cursor: 'pointer', color: tk.terra, fontFamily: ff.mono, fontSize: 12, fontWeight: 700 }}>×</button></td>
               </tr>
             )
@@ -151,8 +151,8 @@ export default function FoodCostCalculator({ recipeId, onOpenPreparation, onSave
             {mode === 'catalog' ? (
               <Select value={nl.pick} onChange={e => e.target.value === '__free__' ? (setMode('free'), setNl(n => ({ ...n, pick: '' }))) : onPick(e.target.value)} style={{ padding: '7px 10px', fontSize: 11 }}>
                 <option value="">Seleccionar…</option>
-                {preps.length > 0 && <optgroup label="Elaboraciones (salsas, bases, fondos)">{preps.map(p => <option key={`p${p.id}`} value={`p:${p.id}`}>{p.name} — {num(p.yieldQty)} {p.yieldUnit}{p.perYieldUnit != null ? ` · ${eur(p.perYieldUnit)}/${p.yieldUnit}` : ''}</option>)}</optgroup>}
-                <optgroup label="Ingredientes">{ings.map(i => <option key={i.id} value={i.id}>{i.name}{i.cost ? ` — ${eur(i.cost)}/${i.base_unit}` : ' (sin coste)'}</option>)}</optgroup>
+                {preps.length > 0 && <optgroup label="Elaboraciones (salsas, bases, fondos)">{preps.map(p => <option key={`p${p.id}`} value={`p:${p.id}`}>{p.name} · {num(p.yieldQty)} {p.yieldUnit}{p.perYieldUnit != null ? ` · ${eur(p.perYieldUnit)}/${p.yieldUnit}` : ''}</option>)}</optgroup>}
+                <optgroup label="Ingredientes">{ings.map(i => <option key={i.id} value={i.id}>{i.name}{i.cost ? ` · ${eur(i.cost)}/${i.base_unit}` : ' (sin coste)'}</option>)}</optgroup>
                 <option value="__free__">Ingrediente libre (sin catálogo)</option>
               </Select>
             ) : (

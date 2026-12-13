@@ -4,4 +4,4 @@ import { createWarehouse, listWarehouses, warehouseSchema } from '@/server/servi
 export const dynamic = 'force-dynamic'
 
 export const GET = route({}, ({ ctx }) => ({ data: listWarehouses(ctx) }))
-export const POST = route({ body: warehouseSchema }, ({ ctx, body }) => createWarehouse(ctx, body))
+export const POST = route({ role: 'manager', body: warehouseSchema }, ({ ctx, body }) => createWarehouse(ctx, body))

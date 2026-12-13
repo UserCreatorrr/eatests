@@ -30,8 +30,11 @@ function timeAgo(dateStr: string): string {
   return `hace ${Math.floor(hrs / 24)}d`
 }
 
-async function registerPush() {
+// Solo pide permiso cuando el usuario pulsa "activar avisos" (ask=true).
+// Al cargar, si ya lo dio antes, solo se asegura de que la suscripción está guardada.
+async function registerPush(ask = false) {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return
+  if (!ask && Notification.permission !== 'granted') return
   try {
     const res = await fetch('/api/push/vapid-key').then(r => r.json())
     if (!res.publicKey) return
@@ -39,7 +42,7 @@ async function registerPush() {
     const reg = await navigator.serviceWorker.register('/sw.js')
     await navigator.serviceWorker.ready
 
-    const permission = await Notification.requestPermission()
+    const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()
     if (permission !== 'granted') return
 
     const existing = await reg.pushManager.getSubscription()
@@ -87,6 +90,7 @@ export default function NotificationBell() {
   const [loading, setLoading] = useState(true)
   const panelRef = useRef<HTMLDivElement>(null)
 
+  const [pushAsk, setPushAsk] = useState(false)
   async function load() {
     const res = await fetch('/api/notifications').then(r => r.json()).catch(() => null)
     if (res?.notifications) {
@@ -99,6 +103,7 @@ export default function NotificationBell() {
   useEffect(() => {
     fetch('/api/notifications/generate', { method: 'POST' }).catch(() => {}).finally(() => load())
     registerPush()
+    if (typeof Notification !== 'undefined' && 'PushManager' in window) setPushAsk(Notification.permission === 'default')
     const interval = setInterval(load, 5 * 60 * 1000)
     return () => clearInterval(interval)
   }, [])
@@ -173,6 +178,12 @@ export default function NotificationBell() {
           boxShadow: '0 8px 32px rgba(61,56,52,0.22)',
           display: 'flex', flexDirection: 'column', overflow: 'hidden',
         }}>
+          {pushAsk && (
+            <button onClick={async () => { await registerPush(true); setPushAsk(typeof Notification !== 'undefined' && Notification.permission === 'default') }}
+              style={{ fontFamily: ff.mono, fontSize: 11, padding: '10px 16px', background: tk.apple, color: tk.iron, border: 'none', borderBottom: `1.5px solid ${tk.iron}`, cursor: 'pointer', textAlign: 'left' }}>
+              Activar avisos en este dispositivo
+            </button>
+          )}
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             padding: '12px 16px', borderBottom: `1.5px solid ${tk.iron20}`, flexShrink: 0,

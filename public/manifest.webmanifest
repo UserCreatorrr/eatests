@@ -1,0 +1,14 @@
+{
+  "name": "Marginbite",
+  "short_name": "Marginbite",
+  "description": "Gestión de cocina: compras, escandallos, merma y equipo",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f1ece2",
+  "theme_color": "#3d3834",
+  "lang": "es",
+  "icons": [
+    { "src": "/logos/ICON_GREEN.png", "sizes": "303x303", "type": "image/png", "purpose": "any" },
+    { "src": "/logos/ICON_GREEN.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

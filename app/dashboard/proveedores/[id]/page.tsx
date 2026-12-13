@@ -41,7 +41,7 @@ export default function ProveedorFichaPage() {
       {merge && (
         <Modal title={`Fusionar en «${p.name}»`} onClose={() => setMerge(null)} width={500}>
           <Note>Para cuando el mismo proveedor está dado de alta dos veces (por ejemplo, un NIF mal leído en un escaneo). La otra ficha se borra y todo lo suyo pasa a esta.</Note>
-          <Field label="Ficha que se absorbe"><Select value={merge.fromId} onChange={e => setMerge(m => m && { ...m, fromId: e.target.value })}><option value="">— elegir —</option>{merge.options.map(o => <option key={o.id} value={o.id}>{o.name}{o.tax_id ? ` · ${o.tax_id}` : ''}</option>)}</Select></Field>
+          <Field label="Ficha que se absorbe"><Select value={merge.fromId} onChange={e => setMerge(m => m && { ...m, fromId: e.target.value })}><option value="">- elegir -</option>{merge.options.map(o => <option key={o.id} value={o.id}>{o.name}{o.tax_id ? ` · ${o.tax_id}` : ''}</option>)}</Select></Field>
           {merge.msg && <p style={{ fontFamily: ff.mono, fontSize: 12, color: tk.terra, margin: '14px 0 0' }}>{merge.msg}</p>}
           <div style={{ display: 'flex', gap: 10, marginTop: 22, justifyContent: 'flex-end' }}><Btn kind="ghost" onClick={() => setMerge(null)}>CANCELAR</Btn><Btn onClick={doMerge} disabled={merge.busy || !merge.fromId}>FUSIONAR</Btn></div>
         </Modal>
@@ -57,7 +57,7 @@ export default function ProveedorFichaPage() {
         <Panel title={`Ingredientes (${ingredients.length})`}>
           {ingredients.length === 0 ? <Empty>Sin ingredientes asignados.</Empty> : (
             <Table head={['Ingrediente', 'Coste']} right={[1]}>
-              {ingredients.map((i: any) => <Tr key={i.id}><Td><Link href={`/dashboard/ingredientes/${i.id}`} style={{ color: tk.iron, textDecoration: 'none', borderBottom: `1px solid ${tk.iron40}` }}>{i.name}</Link></Td><Td right>{i.cost != null ? `${eur(i.cost)}/${i.base_unit}` : '—'}</Td></Tr>)}
+              {ingredients.map((i: any) => <Tr key={i.id}><Td><Link href={`/dashboard/ingredientes/${i.id}`} style={{ color: tk.iron, textDecoration: 'none', borderBottom: `1px solid ${tk.iron40}` }}>{i.name}</Link></Td><Td right>{i.cost != null ? `${eur(i.cost)}/${i.base_unit}` : '-'}</Td></Tr>)}
             </Table>
           )}
         </Panel>

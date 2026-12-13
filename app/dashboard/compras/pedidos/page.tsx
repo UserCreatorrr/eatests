@@ -58,7 +58,7 @@ export default function PedidosPage() {
                 <Td>{fecha(o.order_date)}</Td><Td>{fecha(o.expected_date)}</Td>
                 <Td right>{o.line_count}</Td><Td right>{eur(o.total)}</Td>
                 <Td><Badge tone={TONE[o.status]}>{ESTADO_PEDIDO[o.status]}</Badge></Td>
-                <Td style={{ color: tk.iron60 }}>{o.sent_via ? `${o.sent_via} · ${fecha(o.sent_at)}` : '—'}</Td>
+                <Td style={{ color: tk.iron60 }}>{o.sent_via ? `${o.sent_via} · ${fecha(o.sent_at)}` : '-'}</Td>
               </Tr>
             ))}
           </Table>
@@ -66,7 +66,7 @@ export default function PedidosPage() {
       </Panel>
       {modal && (
         <Modal title="Nuevo pedido" onClose={() => setModal(false)} width={440}>
-          <Field label="Proveedor *"><Select value={form.supplierId} onChange={e => setForm(f => ({ ...f, supplierId: e.target.value }))} autoFocus><option value="">— elegir —</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
+          <Field label="Proveedor *"><Select value={form.supplierId} onChange={e => setForm(f => ({ ...f, supplierId: e.target.value }))} autoFocus><option value="">- elegir -</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
             <Field label="Entrega prevista"><Input type="date" value={form.expectedDate} onChange={e => setForm(f => ({ ...f, expectedDate: e.target.value }))} /></Field>
             <Field label="Notas"><Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} /></Field>

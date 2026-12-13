@@ -49,7 +49,7 @@ export function parseSheets(ctx: Ctx, input: unknown): { recipes: ReviewRecipe[]
     })
     const dup = (!!parsed.name && names.has(norm(parsed.name))) || (!!parsed.code && codes.has(norm(parsed.code)))
     const warnings = [...parsed.warnings]
-    if (dup) warnings.push('Ya existe una receta con este nombre o código: al guardar se creará otra distinta.')
+    if (dup) warnings.push('Ya existe una receta con este nombre o código: al guardar se saltará. Renómbrala si quieres guardar las dos.')
     return {
       ...parsed, warnings, lines, duplicate: dup,
       summary: { lines: lines.length, toLink: lines.filter(l => l.action === 'link').length, toCreate: lines.filter(l => l.action === 'create').length,
@@ -88,13 +88,16 @@ export const commitSchema = z.object({
   })).min(1, 'Nada que importar'),
 })
 
-export interface ImportResult { recipes: number; lines: number; ingredientsCreated: number; details: { id: number; name: string; lines: number; ingredientsCreated: number; skipped: { name: string; reason: string }[] }[] }
+export interface ImportResult { recipes: number; lines: number; ingredientsCreated: number; skippedRecipes: { name: string; reason: string }[]; createdIngredientIds?: number[]; details: { id: number; name: string; lines: number; ingredientsCreated: number; skipped: { name: string; reason: string }[] }[] }
 
 export function commitImport(ctx: Ctx, input: unknown): ImportResult {
   const d = commitSchema.parse(input)
-  const result: ImportResult = { recipes: 0, lines: 0, ingredientsCreated: 0, details: [] }
+  const result: ImportResult = { recipes: 0, lines: 0, ingredientsCreated: 0, skippedRecipes: [], createdIngredientIds: [], details: [] }
   return ctx.db.transaction(() => {
     for (const r of d.recipes) {
+      // Una receta repetida se salta y se dice: nunca tumba el lote entero.
+      const dup = ctx.db.prepare('SELECT name FROM recipes WHERE org_id = ? AND name = ? COLLATE NOCASE').get(ctx.orgId, r.name) as { name: string } | undefined
+      if (dup) { result.skippedRecipes.push({ name: r.name, reason: `ya existe la receta "${dup.name}"` }); continue }
       const recipe = createRecipe(ctx, { name: r.name, code: r.code, category: r.family, portions: r.portions ?? 1, portionWeightG: r.gramsPerPortion, salePrice: r.salePrice,
         description: r.description, allergens: r.allergens, conservation: r.conservation, regeneration: r.regeneration, notes: r.notes, procedure: r.procedure ?? null, source: 'excel' })
       result.recipes++
@@ -113,6 +116,7 @@ export function commitImport(ctx: Ctx, input: unknown): ImportResult {
           else {
             // La ficha da cantidades en g/ml y precios en €/kg·l: el ingrediente nace en la unidad de COMPRA.
             ingredientId = createIngredient(ctx, { name: l.name, baseUnit: baseUnitOf(u), cost: l.effectiveCost ?? null }).id
+            result.createdIngredientIds!.push(ingredientId)
             detail.ingredientsCreated++; result.ingredientsCreated++
           }
         }

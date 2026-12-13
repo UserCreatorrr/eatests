@@ -3,4 +3,4 @@ import { addOrderLine, orderLineSchema } from '@/server/services/purchasing'
 
 export const dynamic = 'force-dynamic'
 
-export const POST = route({ body: orderLineSchema }, ({ ctx, params, body }) => ({ lines: addOrderLine(ctx, Number(params.id), body) }))
+export const POST = route({ role: 'manager', body: orderLineSchema }, ({ ctx, params, body }) => ({ lines: addOrderLine(ctx, Number(params.id), body) }))

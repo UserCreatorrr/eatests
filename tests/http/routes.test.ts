@@ -115,3 +115,17 @@ describe('módulo de inventario apagado', () => {
     expect((await call(stock.GET, { cookie })).status).toBe(200)
   })
 })
+
+describe('roles y CSRF por HTTP', () => {
+  it('staff registra pero no borra ni edita catálogo; otro origen no escribe', async () => {
+    const i = await call(ingredients.POST, { cookie, body: { name: 'Sal', baseUnit: 'kg', cost: 1 } })
+    db.prepare(`UPDATE memberships SET role = 'staff'`).run()
+    expect((await call(ingredient.DELETE, { method: 'DELETE', cookie, params: { id: String(i.json.id) } })).status).toBe(403)
+    expect((await call(ingredients.POST, { cookie, body: { name: 'Azúcar', baseUnit: 'kg' } })).json.error.code).toBe('FORBIDDEN')
+    expect((await call(ingredients.GET, { cookie })).status).toBe(200)
+    db.prepare(`UPDATE memberships SET role = 'owner'`).run()
+    const { NextRequest } = await import('next/server')
+    const req = new NextRequest('http://test.local/api/ingredients', { method: 'POST', headers: { cookie, origin: 'https://malo.example', 'content-type': 'application/json' }, body: JSON.stringify({ name: 'X', baseUnit: 'kg' }) })
+    expect((await ingredients.POST(req)).status).toBe(403)
+  })
+})

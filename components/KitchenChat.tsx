@@ -418,7 +418,7 @@ function WhatsAppCard({ proposal, onDiscard }: { proposal: WhatsAppProposal; onD
         </div>
         <div>
           <p style={{ fontFamily: 'Chillax, sans-serif', fontWeight: 700, fontSize: 14, color: '#0fa651', margin: 0 }}>
-            WhatsApp — {proposal.proveedor}
+            WhatsApp · {proposal.proveedor}
           </p>
           <p style={{ fontFamily: 'DM Mono, monospace', fontSize: 11, color: '#0fa651', opacity: 0.6, margin: 0 }}>
             Revisa y envía con un clic
@@ -793,7 +793,7 @@ function FacturasCard({ data }: { data: FacturasPagarData }) {
               fontVariantNumeric: 'tabular-nums', color: overdue ? tk.terra : tk.iron,
               whiteSpace: 'nowrap', flexShrink: 0,
             }}>
-              {f.total != null ? fmt(f.total) : '—'}
+              {f.total != null ? fmt(f.total) : '-'}
             </span>
             <button
               onClick={() => pagarUna(f.id)}
@@ -839,7 +839,7 @@ function IngredientesCard({ data }: { data: { ingredientes: IngredienteItem[]; f
           <MbRow
             key={ing.id}
             label={ing.descr}
-            meta={<>{ing.type || '—'}{ing.unit && <> · {ing.unit}</>}</>}
+            meta={<>{ing.type || '-'}{ing.unit && <> · {ing.unit}</>}</>}
             right={hasCost ? fmt(ing.cost!) : <MbBadge variant="terra">SIN COSTE</MbBadge>}
             rightVariant={hasCost ? 'default' : 'crit'}
             isLast={i === arr.length - 1}
@@ -867,7 +867,7 @@ function ProveedoresCard({ data }: { data: { proveedores: ProveedorItem[] } }) {
         <MbRow
           key={p.id}
           label={p.descr}
-          meta={<>{p.descr_type || '—'}{p.mail && <> · {p.mail}</>}{p.phone && <> · {p.phone}</>}</>}
+          meta={<>{p.descr_type || '-'}{p.mail && <> · {p.mail}</>}{p.phone && <> · {p.phone}</>}</>}
           isLast={i === arr.length - 1}
         />
       ))}
@@ -1573,7 +1573,7 @@ function EmailCard({ proposal, onDiscard }: { proposal: EmailProposal; onDiscard
           <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#2a2522" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
         </div>
         <div>
-          <p style={{ fontFamily: 'Chillax, sans-serif', fontWeight: 700, fontSize: 14, color: '#3d3834', margin: 0 }}>Borrador de pedido — {proposal.proveedor}</p>
+          <p style={{ fontFamily: 'Chillax, sans-serif', fontWeight: 700, fontSize: 14, color: '#3d3834', margin: 0 }}>Borrador de pedido · {proposal.proveedor}</p>
           <p style={{ fontFamily: 'DM Mono, monospace', fontSize: 11, color: '#3d3834', opacity: 0.5, margin: 0 }}>Para: {proposal.to}</p>
         </div>
       </div>
@@ -1713,14 +1713,14 @@ function AlbaranGuardadoCard({ data }: { data: AlbaranGuardadoData }) {
 
 function InformeSemanalCard({ data }: { data: InformeSemanalData }) {
   const variacionColor = data.gasto.variacion === null ? '#3d3834' : data.gasto.variacion > 0 ? '#a83e1e' : '#0fa651'
-  const variacionLabel = data.gasto.variacion === null ? '—' : `${data.gasto.variacion > 0 ? '+' : ''}${data.gasto.variacion}%`
+  const variacionLabel = data.gasto.variacion === null ? '-' : `${data.gasto.variacion > 0 ? '+' : ''}${data.gasto.variacion}%`
 
   function compartirWhatsApp() {
     const lines: string[] = [
       `📊 *Informe semanal MarginBites*`,
       `${data.fecha}`,
       '',
-      `💰 Gasto compras: ${data.gasto.total}€ (${data.gasto.pedidos} pedidos)${data.gasto.variacion !== null ? ` ${variacionLabel} vs semana anterior` : ''}`,
+      `💰 Gasto compras: ${data.gasto.total}€ (${data.gasto.facturas} facturas)${data.gasto.variacion !== null ? ` ${variacionLabel} vs semana anterior` : ''}`,
       data.merma.total > 0 ? `🗑 Merma: ${data.merma.total}€ (${data.merma.eventos} registros)` : '',
       data.facturas.vencidas_c > 0 ? `⚠️ Facturas vencidas: ${data.facturas.vencidas_c} (${data.facturas.vencidas_t}€)` : '',
       data.facturas.pendientes_c > 0 ? `📄 Facturas pendientes: ${data.facturas.pendientes_c} (${data.facturas.pendientes_t}€)` : '',
@@ -1943,7 +1943,7 @@ interface AlbaranGuardadoData {
 
 interface InformeSemanalData {
   fecha: string
-  gasto: { total: number; pedidos: number; variacion: number | null; top: { vendor: string; t: number }[] }
+  gasto: { total: number; facturas: number; variacion: number | null; top: { vendor: string; t: number }[] }
   merma: { total: number; eventos: number; top: { nombre: string; t: number }[] }
   facturas: { vencidas_c: number; vencidas_t: number; pendientes_c: number; pendientes_t: number }
   precios_subida: { nombre: string; diff_pct: number; precio: number; vendor: string }[]
@@ -2105,7 +2105,7 @@ export default function KitchenChat() {
   const cameraRef = useRef<HTMLInputElement>(null)
   const scanRef = useRef<HTMLInputElement>(null)
 
-  // Start fresh on every mount — history accessible via Historial button
+  // Start fresh on every mount · history accessible via Historial button
   useEffect(() => {
     const h = new Date().getHours()
     setGreeting(h < 13 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches')
@@ -2182,7 +2182,7 @@ export default function KitchenChat() {
       if (m.role === 'necesidades_pedido') return [{ role: 'assistant' as const, content: '[Análisis de pedidos pendientes mostrado al usuario con opciones por proveedor]' }]
       if (m.role === 'compra_semanal') return [{ role: 'assistant' as const, content: '[Lista de la compra semanal generada y mostrada al usuario, agrupada por proveedor con cantidades y coste estimado]' }]
       if (m.role === 'facturas_pagar') return [{ role: 'assistant' as const, content: '[Lista de facturas pendientes mostrada al usuario con botón para marcar cada una como pagada]' }]
-      if (m.role === 'albaran_guardado') return [{ role: 'assistant' as const, content: '[Albarán guardado con todas sus líneas — precios actualizados en el sistema]' }]
+      if (m.role === 'albaran_guardado') return [{ role: 'assistant' as const, content: '[Albarán guardado con todas sus líneas · precios actualizados en el sistema]' }]
       if (m.role === 'informe_semanal') return [{ role: 'assistant' as const, content: '[Informe semanal generado y mostrado al usuario con gasto, merma, facturas y alertas]' }]
       if (m.role === 'ingredientes_cards') return [{ role: 'assistant' as const, content: `[Lista de ${m.ingredientesCards?.ingredientes?.length ?? 0} ingredientes mostrada al usuario en tarjetas]` }]
       if (m.role === 'proveedores_cards') return [{ role: 'assistant' as const, content: `[Lista de ${m.proveedoresCards?.proveedores?.length ?? 0} proveedores mostrada al usuario en tarjetas]` }]

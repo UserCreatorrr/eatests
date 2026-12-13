@@ -2,6 +2,7 @@
 // tiene aquí su prueba: si alguien la relaja, este test lo dice.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type DB } from '@/server/db/connection'
+import { migrations } from '@/server/db/migrations'
 
 let db: DB
 
@@ -25,7 +26,8 @@ beforeEach(() => {
 describe('migraciones', () => {
   it('aplica el esquema y queda sin claves rotas', () => {
     const m = db.prepare('SELECT id, name FROM schema_migrations').all()
-    expect(m).toEqual([{ id: 1, name: 'initial' }, { id: 2, name: 'org_modules' }])
+    expect(m).toEqual(migrations.map(x => ({ id: x.id, name: x.name })))
+    expect(m.slice(0, 5)).toEqual([{ id: 1, name: 'initial' }, { id: 2, name: 'org_modules' }, { id: 3, name: 'security' }, { id: 4, name: 'accounts' }, { id: 5, name: 'comms' }])
     expect(db.pragma('foreign_key_check')).toEqual([])
     expect(db.pragma('foreign_keys', { simple: true })).toBe(1)
   })

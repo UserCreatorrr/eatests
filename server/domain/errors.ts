@@ -32,3 +32,6 @@ export class ConflictError extends AppError {
 export class RateLimitedError extends AppError {
   constructor(message = 'Demasiadas peticiones') { super(message, 'RATE_LIMITED', 429) }
 }
+export class PayloadTooLargeError extends AppError {
+  constructor(message = 'La petición es demasiado grande') { super(message, 'PAYLOAD_TOO_LARGE', 413) }
+}

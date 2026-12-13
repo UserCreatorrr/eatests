@@ -111,7 +111,7 @@ export function summarizeLabor(shifts: Shift[], sales: SalesSlot[]): LaborSummar
     const hr = s.actual_hours ?? h
     const c = h * (s.hourly_cost || 0)
     horasPlan += h; horasReal += hr; costeTotal += c
-    add(porRol, s.role || '—', h, c)
+    add(porRol, s.role || '-', h, c)
     add(porServicio, s.service || 'All day', h, c)
     add(porCentro, String(s.location_id ?? ''), h, c)
     add(porDia, s.shift_date, h, c)

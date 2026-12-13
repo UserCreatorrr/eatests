@@ -9,7 +9,7 @@ const fields: FieldDef[] = [
   { key: 'paid', label: 'Cobrada', type: 'checkbox' }, { key: 'notes', label: 'Notas' },
 ]
 const columns: ColDef[] = [
-  { label: 'Nº', render: r => r.number || '—' }, { label: 'Cliente', render: r => r.customer_name || '—' }, { label: 'NIF', render: r => r.customer_tax_id || '—' },
+  { label: 'Nº', render: r => r.number || '-' }, { label: 'Cliente', render: r => r.customer_name || '-' }, { label: 'NIF', render: r => r.customer_tax_id || '-' },
   { label: 'Fecha', render: r => fecha(r.doc_date) }, { label: 'Vence', render: r => fecha(r.due_date) }, { label: 'Base', render: r => eur(r.base), right: true }, { label: 'IVA', render: r => eur(r.vat), right: true }, { label: 'Total', render: r => eur(r.total), right: true },
   { label: 'Cobro', render: r => <Badge tone={r.paid ? 'ok' : 'warn'}>{r.paid ? 'Cobrada' : 'Pendiente'}</Badge> },
 ]

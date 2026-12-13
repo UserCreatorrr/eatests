@@ -33,13 +33,8 @@ function splitLine(line: string, sep: string): string[] {
   for (let i = 0; i < line.length; i++) { const ch = line[i]; if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++ } else q = !q } else if (ch === sep && !q) { out.push(cur); cur = '' } else cur += ch }
   out.push(cur); return out.map(s => s.trim().replace(/^"|"$/g, ''))
 }
-function loadXLSX(): Promise<any> {
-  return new Promise((resolve, reject) => {
-    if ((window as any).XLSX) return resolve((window as any).XLSX)
-    const s = document.createElement('script'); s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'
-    s.onload = () => (window as any).XLSX ? resolve((window as any).XLSX) : reject(new Error('XLSX no disponible')); s.onerror = () => reject(new Error('No se pudo cargar el lector de Excel. Exporta como CSV.')); document.head.appendChild(s)
-  })
-}
+// Lector de Excel desde el propio paquete (la CSP no permite scripts de fuera).
+async function loadXLSX(): Promise<any> { return await import('xlsx') }
 
 export default function TurnosPage() {
   const [tab, setTab] = useState<'shifts' | 'sales'>('shifts')
@@ -110,7 +105,7 @@ export default function TurnosPage() {
       {headers.length > 0 && (
         <Panel title={`Mapeo de columnas · ${rows.length} filas`}>
           <Table head={['Columna del fichero', '→ campo', 'Ejemplo']}>
-            {headers.map(h => <Tr key={h}><Td><strong>{h}</strong></Td><Td><Select value={mapping[h] || '__skip__'} onChange={e => setMapping(m => ({ ...m, [h]: e.target.value }))} style={{ width: 220, padding: '5px 8px', fontSize: 11 }}><option value="__skip__">— ignorar —</option>{available.map(f => <option key={f} value={f}>{f}</option>)}</Select></Td><Td style={{ color: tk.iron60 }}>{rows[0]?.[h] || '—'}</Td></Tr>)}
+            {headers.map(h => <Tr key={h}><Td><strong>{h}</strong></Td><Td><Select value={mapping[h] || '__skip__'} onChange={e => setMapping(m => ({ ...m, [h]: e.target.value }))} style={{ width: 220, padding: '5px 8px', fontSize: 11 }}><option value="__skip__">- ignorar -</option>{available.map(f => <option key={f} value={f}>{f}</option>)}</Select></Td><Td style={{ color: tk.iron60 }}>{rows[0]?.[h] || '-'}</Td></Tr>)}
           </Table>
           <div style={{ padding: 16, display: 'flex', justifyContent: 'flex-end' }}><Btn onClick={commit} disabled={busy || !rows.length}>{busy ? 'CARGANDO…' : `IMPORTAR ${rows.length} FILAS →`}</Btn></div>
         </Panel>
@@ -126,11 +121,11 @@ export default function TurnosPage() {
       <Panel title={tab === 'shifts' ? 'Turnos cargados' : 'Ventas por franja cargadas'} right={<span style={{ display: 'flex', gap: 6, alignItems: 'center', fontFamily: ff.mono, fontSize: 11 }}><input type="date" value={listFrom} onChange={e => setListFrom(e.target.value)} style={{ padding: '3px 6px', border: `1px solid ${tk.iron20}`, fontFamily: ff.mono, fontSize: 11 }} />→<input type="date" value={listTo} onChange={e => setListTo(e.target.value)} style={{ padding: '3px 6px', border: `1px solid ${tk.iron20}`, fontFamily: ff.mono, fontSize: 11 }} /></span>}>
         {list.length === 0 ? <Empty>Nada en el periodo.</Empty> : tab === 'shifts' ? (
           <Table head={['Fecha', 'Empleado', 'Rol', 'Servicio', 'Horario', 'Descanso', 'Horas plan', 'Real', '€/h', '']} right={[5, 6, 7, 8]}>
-            {list.map(s => <Tr key={s.id}><Td>{fecha(s.shift_date)}</Td><Td>{s.employee_name}{!s.employee_id && <span title="Sin vincular al maestro" style={{ color: tk.clay, marginLeft: 4 }}>•</span>}</Td><Td>{s.role || '—'}</Td><Td>{s.service || '—'}</Td><Td>{s.start_time}–{s.end_time}{s.overnight ? ' (+1)' : ''}</Td><Td right>{s.break_minutes} min</Td><Td right>{num(s.planned_hours, 2)}</Td><Td right>{s.actual_hours != null ? num(s.actual_hours, 2) : '—'}</Td><Td right>{s.hourly_cost != null ? eur(s.hourly_cost) : <span style={{ color: tk.clay }}>—</span>}</Td><Td right><Btn small kind="danger" onClick={() => remove(s.id)}>×</Btn></Td></Tr>)}
+            {list.map(s => <Tr key={s.id}><Td>{fecha(s.shift_date)}</Td><Td>{s.employee_name}{!s.employee_id && <span title="Sin vincular al maestro" style={{ color: tk.clay, marginLeft: 4 }}>•</span>}</Td><Td>{s.role || '-'}</Td><Td>{s.service || '-'}</Td><Td>{s.start_time}–{s.end_time}{s.overnight ? ' (+1)' : ''}</Td><Td right>{s.break_minutes} min</Td><Td right>{num(s.planned_hours, 2)}</Td><Td right>{s.actual_hours != null ? num(s.actual_hours, 2) : '-'}</Td><Td right>{s.hourly_cost != null ? eur(s.hourly_cost) : <span style={{ color: tk.clay }}>-</span>}</Td><Td right><Btn small kind="danger" onClick={() => remove(s.id)}>×</Btn></Td></Tr>)}
           </Table>
         ) : (
           <Table head={['Fecha', 'Franja', 'Canal', 'Ventas netas', 'Comensales', 'Tickets', '']} right={[3, 4, 5]}>
-            {list.map(s => <Tr key={s.id}><Td>{fecha(s.sale_date)}</Td><Td>{s.slot_start}{s.slot_end ? `–${s.slot_end}` : ''}</Td><Td>{s.channel}</Td><Td right>{eur(s.net_sales)}</Td><Td right>{s.covers ?? '—'}</Td><Td right>{s.tickets ?? '—'}</Td><Td right><Btn small kind="danger" onClick={() => remove(s.id)}>×</Btn></Td></Tr>)}
+            {list.map(s => <Tr key={s.id}><Td>{fecha(s.sale_date)}</Td><Td>{s.slot_start}{s.slot_end ? `–${s.slot_end}` : ''}</Td><Td>{s.channel}</Td><Td right>{eur(s.net_sales)}</Td><Td right>{s.covers ?? '-'}</Td><Td right>{s.tickets ?? '-'}</Td><Td right><Btn small kind="danger" onClick={() => remove(s.id)}>×</Btn></Td></Tr>)}
           </Table>
         )}
       </Panel>
@@ -138,7 +133,7 @@ export default function TurnosPage() {
         <Modal title={tab === 'shifts' ? 'Nuevo turno' : 'Ventas de una franja'} onClose={() => setModal(false)} width={520}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <Field label="Fecha"><Input type="date" value={form.date ?? ''} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} /></Field>
-            {tab === 'shifts' ? <Field label="Empleado"><Select value={form.employeeId ?? ''} onChange={e => setForm(f => ({ ...f, employeeId: e.target.value }))}><option value="">— nombre libre —</option>{employees.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field> : <Field label="Canal"><Input value={form.channel ?? ''} onChange={e => setForm(f => ({ ...f, channel: e.target.value }))} placeholder="sala" /></Field>}
+            {tab === 'shifts' ? <Field label="Empleado"><Select value={form.employeeId ?? ''} onChange={e => setForm(f => ({ ...f, employeeId: e.target.value }))}><option value="">- nombre libre -</option>{employees.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field> : <Field label="Canal"><Input value={form.channel ?? ''} onChange={e => setForm(f => ({ ...f, channel: e.target.value }))} placeholder="sala" /></Field>}
             {tab === 'shifts' && !form.employeeId && <Field label="Nombre"><Input value={form.employeeName ?? ''} onChange={e => setForm(f => ({ ...f, employeeName: e.target.value }))} /></Field>}
             <Field label="Inicio (HH:MM)"><Input value={form.start ?? ''} onChange={e => setForm(f => ({ ...f, start: e.target.value }))} placeholder="12:00" /></Field>
             <Field label="Fin (HH:MM)"><Input value={form.end ?? ''} onChange={e => setForm(f => ({ ...f, end: e.target.value }))} placeholder="16:00" /></Field>

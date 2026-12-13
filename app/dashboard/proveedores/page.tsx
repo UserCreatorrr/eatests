@@ -17,12 +17,12 @@ const fields: FieldDef[] = [
 
 const columns: ColDef[] = [
   { label: 'Nombre', render: r => <span style={{ fontFamily: 'Chillax, sans-serif', fontWeight: 600, fontSize: 13 }}>{r.name}</span> },
-  { label: 'NIF', render: r => r.tax_id || '—' },
-  { label: 'Contacto', render: r => r.contact_name || '—' },
-  { label: 'Teléfono', render: r => r.phone || '—' },
-  { label: 'Email', render: r => r.email || '—' },
-  { label: 'Canal', render: r => r.preferred_channel || '—' },
-  { label: 'Ciudad', render: r => [r.city, r.postal_code].filter(Boolean).join(' ') || '—' },
+  { label: 'NIF', render: r => r.tax_id || '-' },
+  { label: 'Contacto', render: r => r.contact_name || '-' },
+  { label: 'Teléfono', render: r => r.phone || '-' },
+  { label: 'Email', render: r => r.email || '-' },
+  { label: 'Canal', render: r => r.preferred_channel || '-' },
+  { label: 'Ciudad', render: r => [r.city, r.postal_code].filter(Boolean).join(' ') || '-' },
 ]
 
 export default function ProveedoresPage() {

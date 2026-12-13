@@ -4,10 +4,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { ZodSchema } from 'zod'
 import { getDb } from '@/server/db/connection'
-import { AppError, UnauthorizedError, ValidationError } from '@/server/domain/errors'
+import { AppError, ForbiddenError, PayloadTooLargeError, UnauthorizedError, ValidationError } from '@/server/domain/errors'
 import { COOKIE_NAME, authenticate } from '@/server/services/auth'
 import { requireModule, type Module } from '@/server/services/modules'
-import type { Ctx } from './context'
+import type { Ctx, Role } from './context'
 
 export interface RouteArgs<B, Q> {
   ctx: Ctx
@@ -24,6 +24,37 @@ interface Options<B, Q> {
   public?: boolean
   /** Módulo contratable del que depende la ruta: apagado responde 403. */
   module?: Module
+  /** Rol mínimo: staff < manager < owner. */
+  role?: Role
+  /** Tope del cuerpo en bytes (por defecto 1 MB; las rutas con imágenes lo suben). */
+  maxBody?: number
+  /** Se permite aunque la cuenta esté en solo lectura (cancelar la baja, cerrar sesión). */
+  allowReadOnly?: boolean
+}
+
+const RANK: Record<Role, number> = { staff: 1, manager: 2, owner: 3 }
+const WRITE = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+export const DEFAULT_MAX_BODY = 1_000_000
+
+export function requireRole(ctx: Ctx, min: Role): void {
+  if (RANK[ctx.role] < RANK[min]) {
+    throw new ForbiddenError(min === 'owner' ? 'Solo el propietario de la cuenta puede hacer esto' : 'Necesitas permiso de encargado para hacer esto')
+  }
+}
+
+/**
+ * Freno CSRF: las escrituras solo se aceptan desde el propio origen. La cookie
+ * ya es SameSite=Lax; esto cierra lo que Lax deja pasar (subdominios, GET raros).
+ */
+export function checkOrigin(req: NextRequest): void {
+  if (!WRITE.has(req.method)) return
+  const origin = req.headers.get('origin')
+  if (!origin) return // fetch del mismo origen sin cabecera (algunos navegadores) o scripts del servidor
+  const allowed = new Set([req.nextUrl.origin])
+  if (process.env.NEXT_PUBLIC_APP_URL) allowed.add(new URL(process.env.NEXT_PUBLIC_APP_URL).origin)
+  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host')
+  if (host) { allowed.add(`https://${host}`); allowed.add(`http://${host}`) }
+  if (!allowed.has(origin)) throw new ForbiddenError('Petición de otro origen rechazada')
 }
 
 export function errorResponse(e: unknown): NextResponse {
@@ -58,15 +89,29 @@ export function route<B = unknown, Q = unknown>(
 ) {
   return async (req: NextRequest, context?: { params?: Record<string, string> }): Promise<NextResponse> => {
     try {
+      checkOrigin(req)
       const db = getDb()
       const ctx = await authenticate(db, req.cookies.get(COOKIE_NAME)?.value)
       if (!ctx && !opts.public) throw new UnauthorizedError()
+      if (ctx && opts.role) requireRole(ctx, opts.role)
       if (ctx && opts.module) requireModule(ctx, opts.module)
+      if (ctx?.readOnly && WRITE.has(req.method) && !opts.allowReadOnly) throw new ForbiddenError('La cuenta está en solo lectura (baja programada o suspendida)')
+      const len = Number(req.headers.get('content-length') ?? 0)
+      if (len > (opts.maxBody ?? DEFAULT_MAX_BODY)) throw new PayloadTooLargeError()
 
       let body: B = undefined as B
       if (opts.body) {
+        const ct = req.headers.get('content-type') ?? ''
+        if (!ct.includes('application/json')) throw new ValidationError('La petición tiene que ser JSON')
         let raw: unknown
-        try { raw = await req.json() } catch { throw new ValidationError('Petición no válida: el cuerpo no es JSON') }
+        try {
+          const text = await req.text()
+          if (text.length > (opts.maxBody ?? DEFAULT_MAX_BODY)) throw new PayloadTooLargeError()
+          raw = JSON.parse(text)
+        } catch (e) {
+          if (e instanceof PayloadTooLargeError) throw e
+          throw new ValidationError('Petición no válida: el cuerpo no es JSON')
+        }
         const r = opts.body.safeParse(raw)
         if (!r.success) {
           const first = r.error.issues[0]
@@ -89,5 +134,16 @@ export function route<B = unknown, Q = unknown>(
   }
 }
 
-export const clientIp = (req: NextRequest) =>
-  req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown'
+/**
+ * IP del cliente detrás del proxy de Easypanel (Traefik). Traefik añade la IP
+ * real al final de X-Forwarded-For: se toma la última, que es la que puso el
+ * proxy de confianza, no la primera, que la puede inventar cualquiera.
+ */
+export const clientIp = (req: NextRequest) => {
+  const xff = req.headers.get('x-forwarded-for')
+  if (xff) {
+    const parts = xff.split(',').map(s => s.trim()).filter(Boolean)
+    if (parts.length) return parts[parts.length - 1]
+  }
+  return req.headers.get('x-real-ip') || req.ip || 'unknown'
+}

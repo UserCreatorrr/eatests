@@ -4,7 +4,7 @@ import type { Llm, LlmResult } from '@/server/adapters/openai'
 import { executeTool, runAssistant } from '@/server/services/assistant'
 import { createIngredient, createSupplier, getIngredient } from '@/server/services/catalog'
 import { encrypt, decrypt } from '@/server/adapters/crypto'
-import { getGmailTokens, sendOrder, storeGmailTokens } from '@/server/services/messaging'
+import { getGmailTokens, gmailConfigured, sendOrder, storeGmailTokens } from '@/server/services/messaging'
 import { createInvoice, listInvoices, listOrders } from '@/server/services/purchasing'
 import { addLine, createRecipe } from '@/server/services/recipes'
 import { listWaste } from '@/server/services/waste'
@@ -88,20 +88,24 @@ describe('mensajería', () => {
     const sent: any[] = []
     const r = await sendOrder(ctx, { supplierId: 1, channel: 'email', message: 'Hola', items: [{ ingredientId: 1, description: 'Pollo', qty: 5, unit: 'kg' }] }, { email: async m => { sent.push(m) } })
     expect(r.order).toMatchObject({ status: 'sent', sent_via: 'email' })
-    expect(sent[0]).toMatchObject({ to: 'pedidos@makro.test', subject: `Pedido ${r.order.number}` })
+    expect(sent[0]).toMatchObject({ to: 'pedidos@makro.test' })
+    expect(sent[0].subject).toMatch(`Pedido ${r.order.number}`)
     expect(sent[0].html).toMatch(/Pollo/)
     await expect(sendOrder(ctx, { supplierId: 1, channel: 'whatsapp', message: 'Hola', items: [{ description: 'Pollo', qty: 1 }] }, { whatsapp: async () => { throw new Error('caído') } })).rejects.toThrow(/queda en borrador/)
     expect(listOrders(ctx).map(o => o.status).sort()).toEqual(['draft', 'sent'])
     await expect(sendOrder(ctx, { supplierId: 1, channel: 'whatsapp', to: '12', message: 'x', items: [{ description: 'Pollo', qty: 1 }] }, { whatsapp: async () => {} })).rejects.toThrow(/Teléfono no válido/)
   })
-  it('los tokens de Gmail se guardan cifrados y los heredados en claro se cifran al leer', () => {
+  it('los tokens de Gmail son por organización, cifrados, y los heredados en claro se cifran al leer', () => {
     expect(decrypt(encrypt('hola'))).toBe('hola')
-    ctx.db.prepare(`INSERT INTO app_settings (key, value) VALUES ('gmail_tokens', ?)`).run(JSON.stringify({ refresh_token: 'r1' }))
-    expect(getGmailTokens(ctx.db)).toEqual({ refresh_token: 'r1' })
-    const stored = (ctx.db.prepare(`SELECT value FROM app_settings WHERE key = 'gmail_tokens'`).get() as any).value
+    ctx.db.prepare(`INSERT INTO org_integrations (org_id, kind, data_enc) VALUES (?, 'gmail', ?)`).run(ctx.orgId, JSON.stringify({ refresh_token: 'r1' }))
+    expect(getGmailTokens(ctx.db, ctx.orgId)).toEqual({ refresh_token: 'r1' })
+    const stored = (ctx.db.prepare(`SELECT data_enc FROM org_integrations WHERE org_id = ?`).get(ctx.orgId) as any).data_enc
     expect(stored.startsWith('v1:')).toBe(true)
-    expect(stored).not.toMatch(/r1/)
-    storeGmailTokens(ctx.db, { refresh_token: 'r2' })
-    expect(getGmailTokens(ctx.db).refresh_token).toBe('r2')
+    expect(stored).not.toContain('refresh_token')
+    storeGmailTokens(ctx.db, ctx.orgId, { refresh_token: 'r2' })
+    expect(getGmailTokens(ctx.db, ctx.orgId).refresh_token).toBe('r2')
+    const other = testCtx(ctx.db, 'Otra')
+    expect(gmailConfigured(ctx.db, other.orgId)).toBe(false)
+    expect(gmailConfigured(ctx.db, ctx.orgId)).toBe(true)
   })
 })

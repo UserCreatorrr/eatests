@@ -25,7 +25,7 @@ export const GET = route({}, ({ ctx, params }) => {
   return { ingredient, usage, purchases, prices: priceHistory(ctx, id, 30), waste, ...(moduleEnabled(ctx.db, ctx.orgId, 'inventory') ? { stock: stockLevels(ctx, { ingredientId: id }), movements: movements(ctx, id, 30) } : { stock: [], movements: [] }) }
 })
 
-export const PATCH = route({ body: ingredientSchema.partial() }, ({ ctx, params, body }) => {
+export const PATCH = route({ role: 'manager', body: ingredientSchema.partial() }, ({ ctx, params, body }) => {
   const id = Number(params.id)
   // Cambiar la unidad base recalcula las recetas que lo usan: se devuelve el impacto.
   const before = getIngredient(ctx, id)
@@ -34,4 +34,4 @@ export const PATCH = route({ body: ingredientSchema.partial() }, ({ ctx, params,
   return { ...after, affectedRecipes: affected }
 })
 
-export const DELETE = route({}, ({ ctx, params }) => removeIngredient(ctx, Number(params.id)))
+export const DELETE = route({ role: 'owner' }, ({ ctx, params }) => removeIngredient(ctx, Number(params.id)))

@@ -1,5 +1,5 @@
 // Master data estándar (feedback QA): categorías y almacenes consistentes en
-// toda la app — ingredientes, merma, seed — para evitar "datos sucios".
+// toda la app · ingredientes, merma, seed · para evitar "datos sucios".
 
 // Categorías base de ingrediente (familia). Desplegable, NO texto libre.
 export const CATEGORIAS_INGREDIENTE = [
@@ -17,7 +17,7 @@ export const CATEGORIAS_INGREDIENTE = [
 ] as const
 
 // Ubicaciones reales de almacén. (Feedback: "cocina caliente/fría no son
-// almacenes, son áreas de producción" — fuera.)
+// almacenes, son áreas de producción" · fuera.)
 export const ALMACENES = [
   'Almacén seco',
   'Nevera',

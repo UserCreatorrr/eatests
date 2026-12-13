@@ -7,7 +7,7 @@ const fields: FieldDef[] = [
   { key: 'docDate', label: 'Fecha de entrega', type: 'date' }, { key: 'base', label: 'Base (€)', type: 'number' }, { key: 'vat', label: 'IVA (€)', type: 'number' }, { key: 'total', label: 'Total (€)', type: 'number' }, { key: 'notes', label: 'Notas' },
 ]
 const columns: ColDef[] = [
-  { label: 'Nº', render: r => r.number || '—' }, { label: 'Cliente', render: r => r.customer_name || '—' }, { label: 'Tipo', render: r => r.customer_type || '—' }, { label: 'NIF', render: r => r.customer_tax_id || '—' },
+  { label: 'Nº', render: r => r.number || '-' }, { label: 'Cliente', render: r => r.customer_name || '-' }, { label: 'Tipo', render: r => r.customer_type || '-' }, { label: 'NIF', render: r => r.customer_tax_id || '-' },
   { label: 'Fecha', render: r => fecha(r.doc_date) }, { label: 'Base', render: r => eur(r.base), right: true }, { label: 'Total', render: r => eur(r.total), right: true },
 ]
 export default function AlbaranesVentaPage() {

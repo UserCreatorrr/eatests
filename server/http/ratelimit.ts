@@ -1,21 +1,20 @@
-// Límite de peticiones en memoria, ventana fija. Suficiente para una
-// instancia; con varias habría que moverlo a Redis.
+// Límite de peticiones con ventana fija, guardado en SQLite: sobrevive a los
+// reinicios y a los despliegues. Un único contenedor, así que basta.
+import { getDb } from '@/server/db/connection'
 import { RateLimitedError } from '@/server/domain/errors'
 
-const buckets = new Map<string, { n: number; reset: number }>()
-
 export function rateLimit(key: string, limit: number, windowMs: number, message?: string): void {
+  const db = getDb()
   const now = Date.now()
-  const b = buckets.get(key)
-  if (!b || now > b.reset) { buckets.set(key, { n: 1, reset: now + windowMs }); return }
-  if (b.n >= limit) throw new RateLimitedError(message)
-  b.n++
+  const row = db.prepare(`INSERT INTO rate_limits (key, n, reset_at) VALUES (?, 1, ?)
+                          ON CONFLICT(key) DO UPDATE SET
+                            n = CASE WHEN rate_limits.reset_at < ? THEN 1 ELSE rate_limits.n + 1 END,
+                            reset_at = CASE WHEN rate_limits.reset_at < ? THEN excluded.reset_at ELSE rate_limits.reset_at END
+                          RETURNING n`).get(key, now + windowMs, now, now) as { n: number }
+  if (row.n > limit) throw new RateLimitedError(message)
 }
 
-if (!(globalThis as any).__mbRlCleanup) {
-  ;(globalThis as any).__mbRlCleanup = setInterval(() => {
-    const now = Date.now()
-    buckets.forEach((v, k) => { if (now > v.reset) buckets.delete(k) })
-  }, 5 * 60_000)
-  ;(globalThis as any).__mbRlCleanup.unref?.()
+/** Borra ventanas caducadas. La llama el planificador. */
+export function cleanupRateLimits(): number {
+  return getDb().prepare('DELETE FROM rate_limits WHERE reset_at < ?').run(Date.now()).changes
 }

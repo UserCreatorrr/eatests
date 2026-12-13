@@ -8,4 +8,4 @@ export const GET = route({ query: z.object({ status: z.enum(['draft', 'sent', 'r
   data: listOrders(ctx, { status: query.status }),
 }))
 
-export const POST = route({ body: orderSchema }, ({ ctx, body }) => createOrder(ctx, body))
+export const POST = route({ role: 'manager', body: orderSchema }, ({ ctx, body }) => createOrder(ctx, body))

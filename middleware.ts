@@ -4,8 +4,13 @@
 import { jwtVerify } from 'jose'
 import { NextRequest, NextResponse } from 'next/server'
 
-const PUBLIC = ['/login', '/api/auth/login', '/api/auth/register', '/api/auth/google', '/api/health', '/api/ingest']
-const STATIC = ['/_next', '/fonts', '/logos', '/icons', '/favicon.ico', '/sw.js', '/manifest']
+// Rutas sin sesión. Las de /api/admin y los webhooks se autentican con su propia clave.
+const PUBLIC = [
+  '/login', '/registro', '/recuperar', '/restablecer', '/verificar', '/invitacion', '/legal',
+  '/api/auth/login', '/api/auth/register', '/api/auth/google', '/api/auth/forgot', '/api/auth/reset', '/api/auth/verify', '/api/auth/invitation', '/api/auth/config',
+  '/api/health', '/api/admin/backup', '/api/cron', '/api/whatsapp/webhook',
+]
+const STATIC = ['/_next', '/fonts', '/logos', '/icons', '/favicon.ico', '/sw.js', '/manifest.webmanifest', '/robots.txt']
 
 function secret(): Uint8Array {
   const s = process.env.JWT_SECRET
@@ -18,6 +23,7 @@ function secret(): Uint8Array {
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
+  if (pathname === '/') return NextResponse.next()
   if (PUBLIC.some(p => pathname.startsWith(p)) || STATIC.some(p => pathname.startsWith(p)) || /\.(svg|png|ico|webp|woff2?)$/.test(pathname)) {
     return NextResponse.next()
   }

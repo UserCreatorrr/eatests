@@ -81,7 +81,7 @@ export default function FacturasPage() {
                 <Td><Link href={`/dashboard/compras/facturas/${f.id}`} style={{ color: tk.appleDeep, fontWeight: 600, textDecoration: 'none' }}>{f.number}</Link></Td>
                 <Td style={{ fontFamily: ff.display, fontWeight: 600, fontSize: 12.5 }}>{f.supplier_name}</Td>
                 <Td>{fecha(f.invoice_date)}</Td><Td>{fecha(f.due_date)}</Td>
-                <Td right>{f.delivery_note_count ?? '—'}</Td>
+                <Td right>{f.delivery_note_count ?? '-'}</Td>
                 <Td right>{eur(f.base_cents / 100)}</Td><Td right>{eur(f.vat_cents / 100)}</Td><Td right style={{ fontWeight: 600 }}>{eur(f.total_cents / 100)}</Td>
                 <Td><span style={{ display: 'inline-flex', gap: 4 }} title={f.review ?? undefined}>{dueBadge(f)}{f.review && <Badge tone="warn">Revisar</Badge>}</span></Td>
                 <Td right>{f.status === 'pending' ? <Btn small onClick={() => pay(f, true)}>PAGADA</Btn> : <Btn small kind="ghost" onClick={() => pay(f, false)}>DESHACER</Btn>}</Td>
@@ -92,7 +92,7 @@ export default function FacturasPage() {
       </Panel>
       {modal && (
         <Modal title="Nueva factura" onClose={() => setModal(false)} width={560}>
-          <Field label="Proveedor *"><Select value={form.supplierId} onChange={e => setForm(f => ({ ...f, supplierId: e.target.value }))} autoFocus><option value="">— elegir —</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
+          <Field label="Proveedor *"><Select value={form.supplierId} onChange={e => setForm(f => ({ ...f, supplierId: e.target.value }))} autoFocus><option value="">- elegir -</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginTop: 12 }}>
             <Field label="Nº factura *"><Input value={form.number} onChange={e => setForm(f => ({ ...f, number: e.target.value }))} /></Field>
             <Field label="Fecha"><Input type="date" value={form.invoiceDate} onChange={e => setForm(f => ({ ...f, invoiceDate: e.target.value }))} /></Field>

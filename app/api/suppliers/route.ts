@@ -8,4 +8,4 @@ export const GET = route({ query: z.object({ all: z.string().optional() }) }, ({
   data: listSuppliers(ctx, { includeInactive: query.all === '1' }),
 }))
 
-export const POST = route({ body: supplierSchema }, ({ ctx, body }) => createSupplier(ctx, body))
+export const POST = route({ role: 'manager', body: supplierSchema }, ({ ctx, body }) => createSupplier(ctx, body))

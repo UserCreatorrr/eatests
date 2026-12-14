@@ -6,7 +6,7 @@ import { parseRecipeSheet, qtyAndWaste, type Grid, type ImportedRecipe } from '@
 import { matchByName, norm } from '@/server/domain/text'
 import { baseUnitOf, compatible, parseUnit } from '@/server/domain/units'
 import type { Ctx } from '@/server/http/context'
-import { createIngredient, listIngredients } from './catalog'
+import { createIngredient, listIngredients, updateIngredient } from './catalog'
 import { addLine, createRecipe, listRecipes } from './recipes'
 
 export const parseSchema = z.object({
@@ -17,6 +17,7 @@ export interface ReviewLine {
   name: string; unit: string | null; unitRecognized: boolean; grossQty: number | null; netQty: number | null; wastePct: number | null; price: number | null; supplier: string | null; note: string | null
   action: 'link' | 'create'; ingredientId: number | null; ingredientName: string | null; ingredientUnit: string | null; catalogCost: number | null
   match: 'exact' | 'partial' | null; unitMismatch: boolean; hint: string | null; effectiveCost: number | null
+  unitWeightG: number | null
 }
 export interface ReviewRecipe extends Omit<ImportedRecipe, 'lines'> {
   lines: ReviewLine[]; duplicate: boolean
@@ -25,25 +26,33 @@ export interface ReviewRecipe extends Omit<ImportedRecipe, 'lines'> {
 
 export function parseSheets(ctx: Ctx, input: unknown): { recipes: ReviewRecipe[]; catalogSize: number } {
   const d = parseSchema.parse(input)
+  return reviewRecipes(ctx, d.sheets.map(h => parseRecipeSheet(h.name, h.rows as Grid)))
+}
+
+/** Cruza recetas ya leídas (Excel, foto o texto) con el catálogo para revisarlas antes de guardar. */
+export function reviewRecipes(ctx: Ctx, parsedRecipes: ImportedRecipe[]): { recipes: ReviewRecipe[]; catalogSize: number } {
   const catalog = listIngredients(ctx)
   const existing = listRecipes(ctx, { includeInactive: true })
   const names = new Set(existing.map(r => norm(r.name)))
   const codes = new Set(existing.filter(r => r.code).map(r => norm(r.code)))
 
-  const recipes = d.sheets.map(h => {
-    const parsed = parseRecipeSheet(h.name, h.rows as Grid)
+  const recipes = parsedRecipes.map(parsed => {
     const lines: ReviewLine[] = parsed.lines.map(l => {
       const m = matchByName(l.name, catalog)
       const u = parseUnit(l.unit)
+      // "2 ud" de un ingrediente que se compra por kg vale si sabemos cuánto pesa una unidad.
+      const unitWeightG = (m?.item.avg_unit_weight_g ?? l.unitWeightG) || null
+      const byWeight = !!m && u === 'ud' && m.item.base_unit === 'kg'
       // La receta pide gramos y el catálogo lo vende por unidad: enlazarlo daría
       // un coste sin sentido. Se avisa y no se enlaza automáticamente.
-      const unitOk = !m || !u || compatible(u, m.item.base_unit)
+      const unitOk = !m || !u || compatible(u, m.item.base_unit) || (byWeight && !!unitWeightG)
       const link = !!m && (unitOk || m.kind === 'exact')
       return {
         name: l.name, unit: l.unit, unitRecognized: !!u, grossQty: l.grossQty, netQty: l.netQty, wastePct: l.wastePct, price: l.price, supplier: l.supplier, note: l.note,
         action: link ? 'link' : 'create', ingredientId: link ? m!.item.id : null, ingredientName: link ? m!.item.name : null, ingredientUnit: link ? m!.item.base_unit : null,
         catalogCost: m?.item.cost ?? null, match: link ? m!.kind : null, unitMismatch: !unitOk,
-        hint: !unitOk && m ? `«${m.item.name}» se controla en ${m.item.base_unit} y la receta usa ${l.unit}: no se enlaza para no falsear el coste.` : !u && l.unit ? `Unidad "${l.unit}" no reconocida: elige kg, g, l, ml, ud o docena.` : null,
+        unitWeightG: byWeight || u === 'ud' ? unitWeightG : null,
+        hint: !unitOk && m ? (byWeight ? `«${m.item.name}» se compra por kg y la receta usa unidades: indica cuántos gramos pesa una unidad.` : `«${m.item.name}» se controla en ${m.item.base_unit} y la receta usa ${l.unit}: no se enlaza para no falsear el coste.`) : !u && l.unit ? `Unidad "${l.unit}" no reconocida: elige kg, g, l, ml, ud o docena.` : null,
         effectiveCost: l.price ?? (link ? m!.item.cost : null) ?? null,
       }
     })
@@ -84,8 +93,10 @@ export const commitSchema = z.object({
       supplier: z.string().max(160).optional().nullable(),
       ingredientId: z.number().int().positive().optional().nullable(),
       effectiveCost: z.number().min(0).optional().nullable(),
+      unitWeightG: z.number().positive().max(100000).optional().nullable(),
     })),
   })).min(1, 'Nada que importar'),
+  source: z.enum(['excel', 'ai']).optional(),
 })
 
 export interface ImportResult { recipes: number; lines: number; ingredientsCreated: number; skippedRecipes: { name: string; reason: string }[]; createdIngredientIds?: number[]; details: { id: number; name: string; lines: number; ingredientsCreated: number; skipped: { name: string; reason: string }[] }[] }
@@ -99,7 +110,7 @@ export function commitImport(ctx: Ctx, input: unknown): ImportResult {
       const dup = ctx.db.prepare('SELECT name FROM recipes WHERE org_id = ? AND name = ? COLLATE NOCASE').get(ctx.orgId, r.name) as { name: string } | undefined
       if (dup) { result.skippedRecipes.push({ name: r.name, reason: `ya existe la receta "${dup.name}"` }); continue }
       const recipe = createRecipe(ctx, { name: r.name, code: r.code, category: r.family, portions: r.portions ?? 1, portionWeightG: r.gramsPerPortion, salePrice: r.salePrice,
-        description: r.description, allergens: r.allergens, conservation: r.conservation, regeneration: r.regeneration, notes: r.notes, procedure: r.procedure ?? null, source: 'excel' })
+        description: r.description, allergens: r.allergens, conservation: r.conservation, regeneration: r.regeneration, notes: r.notes, procedure: r.procedure ?? null, source: d.source ?? 'excel' })
       result.recipes++
       const detail = { id: recipe.id, name: recipe.name, lines: 0, ingredientsCreated: 0, skipped: [] as { name: string; reason: string }[] }
       for (const l of r.lines) {
@@ -119,6 +130,11 @@ export function commitImport(ctx: Ctx, input: unknown): ImportResult {
             result.createdIngredientIds!.push(ingredientId)
             detail.ingredientsCreated++; result.ingredientsCreated++
           }
+        }
+        // Peso medio por unidad: "2 ud" de un ingrediente comprado por kg.
+        if (ingredientId && u === 'ud' && l.unitWeightG) {
+          const ing = ctx.db.prepare('SELECT base_unit, avg_unit_weight_g FROM ingredients WHERE org_id = ? AND id = ?').get(ctx.orgId, ingredientId) as { base_unit: string; avg_unit_weight_g: number | null } | undefined
+          if (ing?.base_unit === 'kg' && !ing.avg_unit_weight_g) updateIngredient(ctx, ingredientId, { avgUnitWeightG: l.unitWeightG })
         }
         try {
           addLine(ctx, recipe.id, ingredientId ? { ingredientId, qty, unit: u, wastePct, note: l.note } : { freeName: l.name, freeUnitCost: l.effectiveCost ?? null, qty, unit: u, wastePct, note: l.note })

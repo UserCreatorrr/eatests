@@ -58,7 +58,7 @@ export default function SangradoPage() {
 
   return (
     <Page eyebrow="Food cost · Escandallo" title="Recetas y elaboraciones" subtitle="El coste sale de los precios vivos del catálogo, con merma por línea y elaboraciones anidadas."
-      actions={<><SearchBox value={search} onChange={setSearch} placeholder="Buscar receta…" /><Btn kind="ghost" href="/dashboard/sangrado/importar">IMPORTAR EXCEL</Btn><Btn onClick={() => { setMsg(''); setModal(true) }}>+ NUEVA RECETA</Btn></>}>
+      actions={<><SearchBox value={search} onChange={setSearch} placeholder="Buscar receta…" /><Btn kind="ghost" href="/dashboard/sangrado/canales">PRECIO POR CANAL</Btn><Btn kind="ghost" href="/dashboard/sangrado/importar">IMPORTAR (EXCEL, FOTO O TEXTO)</Btn><Btn onClick={() => { setMsg(''); setModal(true) }}>+ NUEVA RECETA</Btn></>}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
         <Chip active={filter === ''} color={tk.iron} onClick={() => setFilter('')}>Todas · {rows.length}</Chip>
         <Chip active={filter === 'dish'} color={tk.iron60} onClick={() => setFilter('dish')}>Platos · {rows.filter(r => r.kind === 'dish').length}</Chip>

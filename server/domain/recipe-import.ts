@@ -17,6 +17,7 @@ export interface ImportedLine {
   supplier: string | null
   allergen: string | null
   note: string | null
+  unitWeightG?: number | null  // peso medio de 1 ud (p. ej. 1 huevo = 60 g)
 }
 
 export interface ProcedureStep { step: string | null; stage: string | null; text: string | null; time: string | null; temperature: string | null; equipment: string | null; control: string | null }

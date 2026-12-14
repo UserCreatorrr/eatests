@@ -76,7 +76,8 @@ const sidebarGroups: NavGroup[] = [
         href: '/dashboard/sangrado', label: 'Escandallo / Sangrado', icon: I.recipe,
         children: [
           { href: '/dashboard/sangrado', label: 'Recetas' },
-          { href: '/dashboard/sangrado/importar', label: 'Importar recetario' },
+          { href: '/dashboard/sangrado/canales', label: 'Precio por canal' },
+          { href: '/dashboard/sangrado/importar', label: 'Importar recetas' },
         ],
       },
       { href: '/dashboard/merma', label: 'Merma / Desperdicio', icon: I.merma },

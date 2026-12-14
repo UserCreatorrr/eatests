@@ -1,7 +1,9 @@
 # Despliegue de Marginbite v2
 
 Easypanel no despliega solo: tras el push a GitHub hay que pulsar **Deploy** en el
-servicio `marginbites`. La base de datos vive en el volumen `/data` del contenedor.
+servicio `marginbites` (o `bash scripts/easypanel.sh deploy`). La base de datos vive en el volumen `/data` del contenedor.
+El día a día (copias, restaurar, altas, módulos, correo): ver `OPERACION.md`.
+GitHub Actions (`.github/workflows/ci.yml`) pasa tipos, tests y build en cada push: sin verde no se despliega.
 
 ## Variables de entorno
 
